@@ -35,7 +35,10 @@ _CATEGORY_FACE_SKIN = 3
 def _load_segmenter() -> vision.ImageSegmenter:
     global _segmenter
     if _segmenter is None:
-        base_options = python.BaseOptions(model_asset_path=_MODEL_PATH)
+        base_options = python.BaseOptions(
+            model_asset_path=_MODEL_PATH,
+            delegate=python.BaseOptions.Delegate.CPU,
+        )
         options = vision.ImageSegmenterOptions(
             base_options=base_options,
             running_mode=vision.RunningMode.IMAGE,

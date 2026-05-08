@@ -8,6 +8,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 ENV LIBGL_ALWAYS_SOFTWARE=1
+ENV MEDIAPIPE_DISABLE_GPU=1
 
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
