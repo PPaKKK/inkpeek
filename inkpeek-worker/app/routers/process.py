@@ -11,8 +11,6 @@ from fastapi import APIRouter, File, HTTPException, UploadFile
 from PIL import Image
 from pydantic import BaseModel
 
-from app.services import depth_estimation, skin_mask, bg_removal
-
 router = APIRouter()
 logger = logging.getLogger(__name__)
 
@@ -43,6 +41,8 @@ async def process_body_direct(image: UploadFile = File(...)) -> ProcessBodyDirec
     loop = asyncio.get_running_loop()
 
     try:
+        from app.services import depth_estimation, skin_mask
+
         depth_bytes, mask_bytes = await asyncio.gather(
             loop.run_in_executor(None, depth_estimation.estimate_depth, image_bytes),
             loop.run_in_executor(None, skin_mask.create_skin_mask, image_bytes),
@@ -72,6 +72,8 @@ async def process_tattoo_direct(image: UploadFile = File(...)) -> ProcessTattooD
 
     loop = asyncio.get_running_loop()
     try:
+        from app.services import bg_removal
+
         cutout_bytes = await loop.run_in_executor(None, bg_removal.remove_background, image_bytes)
     except Exception as exc:
         logger.error("Background removal failed: %s", exc, exc_info=True)

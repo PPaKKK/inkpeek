@@ -85,7 +85,7 @@ export default function TattooUploadPage() {
         .catch((err: unknown) => {
           const msg = err instanceof Error ? err.message : String(err);
           const detailedMessage = msg === 'Failed to fetch'
-            ? `Failed to fetch from ${workerUrl}. Check that your phone can reach ${workerUrl} on the same Wi-Fi.`
+            ? `Failed to fetch from ${workerUrl}. The worker may be down, blocked by CORS, or returning a 5xx error.`
             : msg;
           setError(detailedMessage);
           setUploadDebug(`Upload failed for ${file.name}: ${detailedMessage}`);
