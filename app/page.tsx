@@ -202,7 +202,7 @@ export default function TattooUploadPage() {
             <p className="text-sm text-[#888] mb-3">{tattooUrls.length} design{tattooUrls.length > 1 ? 's' : ''} ready</p>
             <div className="grid grid-cols-4 gap-3">
               {tattooUrls.map((url, i) => (
-                <div key={i} className="relative aspect-square bg-[#111] rounded-xl overflow-hidden group">
+                <div key={i} className="relative aspect-square bg-white rounded-xl overflow-hidden group">
                   <img src={url} alt={`Tattoo ${i + 1}`} className="w-full h-full object-contain p-2" />
                   <button
                     type="button"
