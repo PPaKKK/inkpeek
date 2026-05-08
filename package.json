@@ -3,20 +3,27 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "concurrently -n next,worker -c cyan,yellow \"next dev -H 0.0.0.0\" \"cd inkpeek-worker && /Users/bagtaehyeon-uimac/타투2/apps/worker/venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload\"",
     "build": "next build",
     "start": "next start"
   },
   "dependencies": {
+    "@react-three/fiber": "^9.6.1",
+    "lucide-react": "^1.14.0",
     "next": "16.2.4",
     "react": "19.2.4",
-    "react-dom": "19.2.4"
+    "react-dom": "19.2.4",
+    "three": "^0.184.0",
+    "zustand": "^5.0.13"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/three": "^0.184.0",
+    "concurrently": "^9.2.1",
+    "playwright": "^1.59.1",
     "tailwindcss": "^4",
     "typescript": "^5"
   }

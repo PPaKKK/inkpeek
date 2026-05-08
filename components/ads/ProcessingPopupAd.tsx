@@ -1,0 +1,38 @@
+'use client';
+
+import { useEffect, useRef } from 'react';
+
+export function ProcessingPopupAd({ message = 'Processing your image...' }: { message?: string }) {
+  const insRef = useRef<HTMLModElement>(null);
+
+  useEffect(() => {
+    const el = insRef.current;
+    if (!el || el.offsetWidth === 0) return;
+    try {
+      // @ts-expect-error adsbygoogle global
+      (window.adsbygoogle = window.adsbygoogle || []).push({});
+    } catch {}
+  }, []);
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm">
+      <div className="bg-[#111] border border-[#222] rounded-2xl p-8 flex flex-col items-center gap-6 max-w-sm w-full mx-4">
+        <div className="flex flex-col items-center gap-3">
+          <div className="w-10 h-10 border-2 border-[#2291ff] border-t-transparent rounded-full animate-spin" />
+          <p className="text-sm text-[#888]">{message}</p>
+        </div>
+        <div className="w-full">
+          <p className="text-xs text-[#555] text-center mb-2">Advertisement</p>
+          <ins
+            ref={insRef}
+            className="adsbygoogle"
+            style={{ display: 'block', width: '300px', height: '250px', maxWidth: '100%' }}
+            data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+            data-ad-slot="XXXXXXXXXX"
+            data-ad-format="rectangle"
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
