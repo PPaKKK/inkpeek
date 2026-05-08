@@ -8,5 +8,5 @@ opencv-python-headless==4.10.0.84
 torch==2.5.1
 torchvision==0.20.1
 transformers>=4.44.0
-mediapipe>=0.10.14
+mediapipe==0.10.18
 rembg[cpu]==2.0.57
