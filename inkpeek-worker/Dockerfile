@@ -4,7 +4,9 @@ WORKDIR /app
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     libgl1 libglib2.0-0 libgomp1 \
-    libgles2 libegl1 libegl-mesa0 libgl1-mesa-dri \
+    libglvnd0 libgles2 libegl1 libopengl0 libglx0 \
+    libegl-mesa0 libgl1-mesa-dri \
+    && ldconfig \
     && rm -rf /var/lib/apt/lists/*
 
 ENV LIBGL_ALWAYS_SOFTWARE=1
