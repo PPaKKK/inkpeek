@@ -15,6 +15,10 @@ ENV MEDIAPIPE_DISABLE_GPU=1
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
+RUN python -c "from transformers import AutoImageProcessor, AutoModelForDepthEstimation; \
+    AutoImageProcessor.from_pretrained('depth-anything/Depth-Anything-V2-Base-hf'); \
+    AutoModelForDepthEstimation.from_pretrained('depth-anything/Depth-Anything-V2-Base-hf')"
+
 COPY . .
 
 EXPOSE 8000
