@@ -27,7 +27,7 @@ export function ProcessingPopupAd({ message = 'Processing your image...' }: { me
             ref={insRef}
             className="adsbygoogle"
             style={{ display: 'block', width: '300px', height: '250px', maxWidth: '100%' }}
-            data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+            data-ad-client="ca-pub-6214034802157285"
             data-ad-slot="XXXXXXXXXX"
             data-ad-format="rectangle"
           />

@@ -20,7 +20,7 @@ export function TopBannerAd() {
         ref={insRef}
         className="adsbygoogle"
         style={{ display: 'block', width: '728px', height: '90px', maxWidth: '100%' }}
-        data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+        data-ad-client="ca-pub-6214034802157285"
         data-ad-slot="XXXXXXXXXX"
         data-ad-format="horizontal"
       />

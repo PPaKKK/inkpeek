@@ -20,7 +20,7 @@ export function SidebarAd() {
         ref={insRef}
         className="adsbygoogle"
         style={{ display: 'block', width: '300px', height: '250px' }}
-        data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+        data-ad-client="ca-pub-6214034802157285"
         data-ad-slot="XXXXXXXXXX"
         data-ad-format="rectangle"
       />
