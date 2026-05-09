@@ -130,7 +130,7 @@ export default function EditorPage() {
             className={`flex items-center gap-2 p-2 rounded-lg cursor-pointer transition-colors ${isSelected ? 'bg-[#1a2a3a] border border-[#2291ff]/40' : 'bg-[#111] border border-transparent hover:border-[#333]'}`}
             onClick={() => selectLayer(isSelected ? null : layer.id)}
           >
-            <div className="w-10 h-10 rounded-md bg-white overflow-hidden shrink-0 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-md bg-[#1a1a1a] overflow-hidden shrink-0 flex items-center justify-center">
               <img src={layer.imageUrl} alt="" className="w-full h-full object-contain" />
             </div>
             <span className="flex-1 text-xs text-[#888] truncate">Layer {layer.orderIndex + 1}</span>
@@ -303,7 +303,7 @@ export default function EditorPage() {
                     onClick={() => selectLayer(isSelected ? null : layer.id)}
                     className={`relative shrink-0 w-14 h-14 rounded-lg overflow-hidden cursor-pointer border-2 transition-colors ${isSelected ? 'border-[#2291ff]' : 'border-transparent'}`}
                   >
-                    <img src={layer.imageUrl} alt="" className="w-full h-full object-contain bg-white p-1" />
+                    <img src={layer.imageUrl} alt="" className="w-full h-full object-contain bg-[#1a1a1a] p-1" />
                     <button
                       type="button"
                       onClick={(e) => { e.stopPropagation(); removeLayer(layer.id); }}
