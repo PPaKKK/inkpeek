@@ -296,3 +296,5 @@ WORKER_URL=https://your-worker.railway.app   # Python 워커 주소
 - [ ] 모바일 터치 2-finger pinch/rotate 확인
 - [ ] 페이지 새로고침 → 바디/타투 초기화 확인 (세션 외 상태)
 - [ ] Vercel 배포 후 동일 플로우 확인
+
+npm run dev -- -H 0.0.0.0

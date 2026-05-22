@@ -29,6 +29,7 @@ def _load_model() -> tuple[AutoImageProcessor, AutoModelForDepthEstimation]:
     global _processor, _model
     if _processor is None or _model is None:
         device = _get_device()
+        print(f"[depth] Loading Depth Anything V2 Base model on device={device} ...", flush=True)
         _processor = AutoImageProcessor.from_pretrained(
             _MODEL_ID,
             local_files_only=True,
@@ -39,6 +40,7 @@ def _load_model() -> tuple[AutoImageProcessor, AutoModelForDepthEstimation]:
         )
         _model = _model.to(device)
         _model.eval()
+        print(f"[depth] ✅ Depth Anything V2 Base loaded successfully on {device}", flush=True)
     return _processor, _model
 
 
@@ -90,8 +92,13 @@ def estimate_depth(image_bytes: bytes) -> bytes:
             depth_normalized = ((depth_array - d_min) / (d_max - d_min) * 255).astype(np.uint8)
         else:
             depth_normalized = np.zeros_like(depth_array, dtype=np.uint8)
+        print(
+            f"[depth] 🎯 Depth Anything V2 generated depth map "
+            f"(size={image.size[0]}x{image.size[1]}, range={float(d_min):.2f}~{float(d_max):.2f})",
+            flush=True,
+        )
     except Exception as exc:
-        logger.warning("Depth model unavailable, using fallback depth map: %s", exc)
+        print(f"[depth] ⚠️ Depth model unavailable, using FALLBACK depth map: {exc}", flush=True)
         depth_normalized = _estimate_depth_fallback(image)
 
     # Gaussian blur — uint8(L 모드)로 변환 후 적용 (F 모드는 GaussianBlur 미지원)

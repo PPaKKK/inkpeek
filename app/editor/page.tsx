@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ChevronLeft, ChevronUp, ChevronDown, Plus, Trash2, Download, Loader2 } from 'lucide-react';
 import { ThreeCanvas } from '@/components/three/ThreeCanvas';
+import { Header } from '@/components/Header';
 import { TopBannerAd } from '@/components/ads/TopBannerAd';
 import { BottomBannerAd } from '@/components/ads/BottomBannerAd';
 import { LeftSidebarAd } from '@/components/ads/LeftSidebarAd';
@@ -170,28 +171,19 @@ export default function EditorPage() {
 
   return (
     <div className="h-screen flex flex-col overflow-hidden">
-      {/* Header */}
-      <header className="flex items-center justify-between px-4 py-3 border-b border-[#222] shrink-0">
-        <span className="text-xl font-bold tracking-tight">
-          ink<span className="text-[#2291ff]">PEEK</span>
-        </span>
-        <div className="hidden md:flex items-center gap-2 text-sm text-[#888]">
-          <span>1</span><span>Upload Tattoo</span>
-          <span className="text-[#444]">›</span>
-          <span>2</span><span>Upload Body Photo</span>
-          <span className="text-[#444]">›</span>
-          <span className="text-[#f5f5f5]">3</span>
-          <span className="text-[#f5f5f5]">Preview</span>
-        </div>
-        <button
-          type="button"
-          onClick={() => router.push('/body')}
-          className="flex items-center gap-1 text-sm text-[#888] hover:text-[#f5f5f5] transition-colors"
-        >
-          <ChevronLeft size={16} />
-          Back
-        </button>
-      </header>
+      <Header
+        step={3}
+        right={
+          <button
+            type="button"
+            onClick={() => router.push('/body')}
+            className="flex items-center gap-1 text-xs font-bold text-[#999] hover:text-[#111] transition-colors"
+          >
+            <ChevronLeft size={16} />
+            Back
+          </button>
+        }
+      />
 
       {/* Top Banner Ad — desktop only */}
       <div className="shrink-0 hidden md:block">
@@ -249,7 +241,7 @@ export default function EditorPage() {
             type="button"
             disabled={!canvasEl || layers.length === 0}
             onClick={handleDownload}
-            className="mt-auto flex items-center justify-center gap-2 w-full py-3 bg-[#2291ff] rounded-xl font-semibold text-white disabled:opacity-30 disabled:cursor-not-allowed hover:bg-[#1a7ae0] transition-colors text-sm"
+            className="mt-auto flex items-center justify-center gap-2 w-full py-3 bg-[#f19a3e] rounded-xl font-bold text-[#053c5e] disabled:opacity-30 disabled:cursor-not-allowed hover:bg-[#e8882a] transition-colors text-sm"
           >
             <Download size={16} />
             Download PNG
@@ -278,7 +270,7 @@ export default function EditorPage() {
               type="button"
               disabled={!canvasEl || layers.length === 0}
               onClick={handleDownload}
-              className="flex-1 flex items-center justify-center gap-2 py-2.5 bg-[#2291ff] rounded-xl font-semibold text-white disabled:opacity-30 disabled:cursor-not-allowed hover:bg-[#1a7ae0] transition-colors text-sm"
+              className="flex-1 flex items-center justify-center gap-2 py-2.5 bg-[#f19a3e] rounded-xl font-bold text-[#053c5e] disabled:opacity-30 disabled:cursor-not-allowed hover:bg-[#e8882a] transition-colors text-sm"
             >
               <Download size={14} />
               Download

@@ -4,6 +4,7 @@ import { useCallback, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Upload, ChevronRight, ChevronLeft } from 'lucide-react';
 import { ProcessingPopupAd } from '@/components/ads/ProcessingPopupAd';
+import { Header } from '@/components/Header';
 import { useEditorStore } from '@/store/editorStore';
 import { loadTattooUrls } from '@/lib/session';
 import { getWorkerUrl } from '@/lib/workerUrl';
@@ -88,35 +89,24 @@ export default function BodyUploadPage() {
 
   return (
     <div className="min-h-screen flex flex-col">
-      {/* Header */}
-      <header className="flex items-center justify-between px-6 py-4 border-b border-[#222]">
-        <span className="text-xl font-bold tracking-tight">ink<span className="text-[#2291ff]">PEEK</span></span>
-        <div className="flex items-center gap-2 text-sm text-[#888]">
-          <span>1</span>
-          <span>Upload Tattoo</span>
-          <ChevronRight size={14} className="text-[#444]" />
-          <span className="text-[#f5f5f5]">2</span>
-          <span className="text-[#f5f5f5]">Upload Body Photo</span>
-          <ChevronRight size={14} className="text-[#444]" />
-          <span>3</span>
-          <span>Preview</span>
-        </div>
-      </header>
+      <Header step={2} />
 
       {/* Main */}
-      <main className="flex-1 flex flex-col items-center justify-center px-6 py-12 gap-8 max-w-2xl mx-auto w-full">
-        <div className="text-center">
-          <h1 className="text-3xl font-bold mb-2">Upload Your Body Photo</h1>
-          <p className="text-[#888]">Take a clear photo of the area where you want the tattoo.</p>
+      <main className="flex-1 flex flex-col items-center justify-center px-6 py-16 gap-10 max-w-2xl mx-auto w-full">
+        <div className="text-center flex flex-col gap-3">
+          <h1 className="text-4xl text-[#f0f0f0]">Upload a Body Photo</h1>
+          <p className="text-[#7ab0c8] text-xs leading-relaxed">
+            Take a clear photo of the area where you want the tattoo.
+          </p>
         </div>
 
         {bodyUrl ? (
           <div className="relative w-full max-w-sm mx-auto">
-            <img src={bodyUrl} alt="Body" className="w-full rounded-2xl object-cover max-h-96" />
+            <img src={bodyUrl} alt="Body" className="w-full rounded-2xl object-cover max-h-96 border border-[#0d5a8a]" />
             <button
               type="button"
               onClick={() => { setBodyUrl(null); setBodyFile(null); }}
-              className="absolute top-3 right-3 px-3 py-1.5 bg-black/70 text-sm rounded-full hover:bg-black/90 transition-colors"
+              className="absolute top-3 right-3 px-3 py-1.5 bg-black/60 text-white text-xs font-bold rounded-lg hover:bg-black/80 transition-colors"
             >
               Change
             </button>
@@ -124,17 +114,17 @@ export default function BodyUploadPage() {
         ) : (
           <label
             htmlFor="body-file-input"
-            className={`w-full border-2 border-dashed rounded-2xl p-12 flex flex-col items-center gap-4 cursor-pointer transition-colors ${isDragging ? 'border-[#2291ff] bg-[#2291ff]/5' : 'border-[#333] hover:border-[#444]'}`}
+            className={`w-full border border-dashed rounded-2xl p-14 flex flex-col items-center gap-5 cursor-pointer transition-colors bg-[#064571] ${isDragging ? 'border-[#f19a3e] bg-[#f19a3e]/5' : 'border-[#0d5a8a] hover:border-[#5a9fc0]'}`}
             onDrop={handleDrop}
             onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
             onDragLeave={() => setIsDragging(false)}
           >
-            <div className="w-14 h-14 rounded-full bg-[#1a1a1a] flex items-center justify-center">
-              <Upload size={24} className="text-[#2291ff]" />
+            <div className="w-12 h-12 rounded-xl bg-[#053c5e] border border-[#0d5a8a] flex items-center justify-center">
+              <Upload size={20} className="text-[#f19a3e]" />
             </div>
-            <div className="text-center">
-              <p className="font-medium">Drop body photo here</p>
-              <p className="text-sm text-[#888] mt-1">or click to browse · PNG, JPG, WEBP</p>
+            <div className="text-center flex flex-col gap-1">
+              <p className="text-sm font-bold text-[#f0f0f0]">Drop body photo here</p>
+              <p className="text-xs text-[#3d7a9a]">or click to browse · PNG, JPG, WEBP</p>
             </div>
           </label>
         )}
@@ -148,7 +138,7 @@ export default function BodyUploadPage() {
         />
 
         {error && (
-          <div className="w-full p-4 bg-red-500/10 border border-red-500/30 rounded-xl text-red-400 text-sm">
+          <div className="w-full p-4 bg-red-900/20 border border-red-700/30 rounded-xl text-red-400 text-xs">
             {error}
           </div>
         )}
@@ -156,20 +146,20 @@ export default function BodyUploadPage() {
         <div className="flex gap-3 w-full max-w-sm">
           <button
             type="button"
-            onClick={() => router.push('/')}
-            className="flex items-center gap-2 px-6 py-3.5 border border-[#333] rounded-full font-medium hover:border-[#555] transition-colors"
+            onClick={() => router.push('/upload')}
+            className="flex items-center gap-2 px-6 py-3 border border-[#0d5a8a] bg-transparent rounded-xl text-xs font-bold text-[#7ab0c8] hover:border-[#5a9fc0] hover:text-[#f0f0f0] transition-colors"
           >
-            <ChevronLeft size={18} />
+            <ChevronLeft size={14} />
             Back
           </button>
           <button
             type="button"
             disabled={!bodyUrl || isProcessing}
             onClick={handleGenerate}
-            className="flex-1 flex items-center justify-center gap-2 px-8 py-3.5 bg-[#2291ff] rounded-full font-semibold text-white disabled:opacity-30 disabled:cursor-not-allowed hover:bg-[#1a7ae0] transition-colors"
+            className="flex-1 flex items-center justify-center gap-2 px-8 py-3 bg-[#f19a3e] rounded-xl text-xs font-bold text-[#053c5e] disabled:opacity-30 disabled:cursor-not-allowed hover:bg-[#e8882a] transition-colors"
           >
             Generate Preview
-            <ChevronRight size={18} />
+            <ChevronRight size={14} />
           </button>
         </div>
       </main>
