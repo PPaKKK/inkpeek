@@ -7,9 +7,15 @@ import { ProcessingOverlay } from '@/components/ProcessingOverlay';
 import { Header } from '@/components/Header';
 import { useEditorStore } from '@/store/editorStore';
 import { loadTattooUrls } from '@/lib/session';
-import { getWorkerUrl } from '@/lib/workerUrl';
 import { normalizeImageFile } from '@/lib/imageUpload';
 import { createSkinMask, preloadSkinMask } from '@/lib/skinMask';
+
+async function getImageDimensions(file: Blob): Promise<{ width: number; height: number }> {
+  const bitmap = await createImageBitmap(file);
+  const { width, height } = bitmap;
+  bitmap.close();
+  return { width, height };
+}
 
 export default function BodyUploadPage() {
   const router = useRouter();
@@ -63,22 +69,22 @@ export default function BodyUploadPage() {
       const formData = new FormData();
       formData.append('image', bodyFile);
 
-      const workerUrl = getWorkerUrl();
-      // Depth still comes from the worker; the skin mask is generated in the
-      // browser (MediaPipe) in parallel — no server round-trip for it.
-      const [res, skinMask] = await Promise.all([
-        fetch(`${workerUrl}/process/body-direct`, { method: 'POST', body: formData }),
+      // Depth runs serverless (Vercel Function → Replicate); the skin mask and
+      // image dimensions are computed in the browser. No self-run worker.
+      const [depthRes, skinMask, dims] = await Promise.all([
+        fetch('/api/depth', { method: 'POST', body: formData }),
         createSkinMask(bodyFile),
+        getImageDimensions(bodyFile),
       ]);
-      if (!res.ok) {
-        const body = await res.json().catch(() => null) as { detail?: string } | null;
-        throw new Error(body?.detail ?? `Processing failed (${res.status})`);
+      if (!depthRes.ok) {
+        const body = await depthRes.json().catch(() => null) as { error?: string } | null;
+        throw new Error(body?.error ?? `Depth estimation failed (${depthRes.status})`);
       }
 
-      const raw = await res.json() as { depth_map_b64: string; width: number; height: number };
-      const depthMap = `data:image/png;base64,${raw.depth_map_b64}`;
+      const raw = await depthRes.json() as { depth_b64: string };
+      const depthMap = `data:image/png;base64,${raw.depth_b64}`;
 
-      setBodyData(bodyUrl, depthMap, skinMask, raw.width, raw.height);
+      setBodyData(bodyUrl, depthMap, skinMask, dims.width, dims.height);
 
       // Pre-load tattoos into layers from session
       const tattooUrls = loadTattooUrls();
@@ -87,7 +93,7 @@ export default function BodyUploadPage() {
       router.push('/editor');
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
-      setError(msg === 'Failed to fetch' ? 'Failed to fetch — is the worker running?' : msg);
+      setError(msg === 'Failed to fetch' ? 'Network error — please check your connection and try again.' : msg);
     } finally {
       setIsProcessing(false);
     }
@@ -204,7 +210,7 @@ export default function BodyUploadPage() {
         </div>
       </section>
 
-      {isProcessing && <ProcessingOverlay message="Analyzing your photo — this takes a few seconds..." />}
+      {isProcessing && <ProcessingOverlay message="Analyzing your photo — this can take up to ~30 seconds on the first try. Please hold on." />}
     </div>
   );
 }
