@@ -44,3 +44,7 @@ next-env.d.ts
 __pycache__/
 *.pyc
 *.pyo
+
+# Local tooling artifacts
+.claude/
+.playwright-mcp/

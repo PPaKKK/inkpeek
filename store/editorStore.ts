@@ -20,6 +20,12 @@ export interface LayerState {
   scaleY: number;
   rotation: number;
   opacity: number;
+  // Blend If (Photoshop "Underlying Layer") — per layer
+  isRealismMode: boolean;
+  shadowFadeStart: number;    // A (0..255)
+  shadowFadeEnd: number;      // B (>= A)
+  highlightFadeStart: number; // C (>= B)
+  highlightFadeEnd: number;   // D (>= C)
 }
 
 interface EditorStore {
@@ -40,6 +46,8 @@ interface EditorStore {
   removeLayer: (id: string) => void;
   updateLayer: (id: string, updates: Partial<Pick<LayerState, 'x' | 'y' | 'scaleX' | 'scaleY' | 'rotation' | 'opacity'>>) => void;
   reorderLayer: (id: string, direction: 'up' | 'down') => void;
+  toggleRealismMode: (id: string) => void;
+  setBlendIf: (id: string, a: number, b: number, c: number, d: number) => void;
   setBodyData: (bodyImageUrl: string, depthMapUrl: string, skinMaskUrl: string, width: number, height: number) => void;
   reset: () => void;
 }
@@ -74,6 +82,11 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
           scaleY: 1,
           rotation: 0,
           opacity: 1,
+          isRealismMode: false,
+          shadowFadeStart: 0,
+          shadowFadeEnd: 0,
+          highlightFadeStart: 200,
+          highlightFadeEnd: 255,
         },
       ],
     });
@@ -91,6 +104,29 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
   updateLayer: (id, updates) => {
     set((s) => ({
       layers: s.layers.map((l) => (l.id === id ? { ...l, ...updates } : l)),
+    }));
+  },
+
+  toggleRealismMode: (id) => {
+    set((s) => ({
+      layers: s.layers.map((l) =>
+        l.id === id ? { ...l, isRealismMode: !l.isRealismMode } : l,
+      ),
+    }));
+  },
+
+  setBlendIf: (id, a, b, c, d) => {
+    // Enforce ordering A <= B <= C <= D, each within 0..255.
+    const A = Math.max(0, Math.min(255, a));
+    const B = Math.max(A, Math.min(255, b));
+    const C = Math.max(B, Math.min(255, c));
+    const D = Math.max(C, Math.min(255, d));
+    set((s) => ({
+      layers: s.layers.map((l) =>
+        l.id === id
+          ? { ...l, shadowFadeStart: A, shadowFadeEnd: B, highlightFadeStart: C, highlightFadeEnd: D }
+          : l,
+      ),
     }));
   },
 

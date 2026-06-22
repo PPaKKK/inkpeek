@@ -2,16 +2,14 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ChevronLeft, ChevronUp, ChevronDown, Plus, Trash2, Download, Loader2 } from 'lucide-react';
+import { ChevronLeft, ChevronUp, ChevronDown, Plus, Trash2, Download, Loader2, Sparkles } from 'lucide-react';
 import { ThreeCanvas } from '@/components/three/ThreeCanvas';
 import { Header } from '@/components/Header';
-import { TopBannerAd } from '@/components/ads/TopBannerAd';
-import { BottomBannerAd } from '@/components/ads/BottomBannerAd';
-import { LeftSidebarAd } from '@/components/ads/LeftSidebarAd';
-import { SidebarAd } from '@/components/ads/SidebarAd';
+import { BlendIfSlider } from '@/components/BlendIfSlider';
 import { useEditorStore } from '@/store/editorStore';
 import { getWorkerUrl } from '@/lib/workerUrl';
 import { normalizeImageFile } from '@/lib/imageUpload';
+import { computeAutoBlendIf } from '@/lib/blendIf';
 
 export default function EditorPage() {
   const router = useRouter();
@@ -20,8 +18,11 @@ export default function EditorPage() {
   const [canvasScale, setCanvasScale] = useState(1);
   const [processingCount, setProcessingCount] = useState(0);
   const [addError, setAddError] = useState<string | null>(null);
+  const [isAutoApplying, setIsAutoApplying] = useState(false);
+  const [autoApplyError, setAutoApplyError] = useState<string | null>(null);
 
   const bodyImageUrl = useEditorStore((s) => s.bodyImageUrl);
+  const skinMaskUrl = useEditorStore((s) => s.skinMaskUrl);
   const canvasWidth = useEditorStore((s) => s.canvasWidth);
   const canvasHeight = useEditorStore((s) => s.canvasHeight);
   const layers = useEditorStore((s) => s.layers);
@@ -30,6 +31,10 @@ export default function EditorPage() {
   const addLayer = useEditorStore((s) => s.addLayer);
   const removeLayer = useEditorStore((s) => s.removeLayer);
   const reorderLayer = useEditorStore((s) => s.reorderLayer);
+  const toggleRealismMode = useEditorStore((s) => s.toggleRealismMode);
+  const setBlendIf = useEditorStore((s) => s.setBlendIf);
+
+  const selectedLayer = layers.find((l) => l.id === selectedId) ?? null;
 
   useEffect(() => {
     if (!bodyImageUrl) router.replace('/');
@@ -117,30 +122,55 @@ export default function EditorPage() {
     img.src = bodyImageUrl;
   }, [canvasEl, bodyImageUrl, canvasWidth, canvasHeight]);
 
+  const handleAutoBlendIf = useCallback(async () => {
+    setAutoApplyError(null);
+    if (!bodyImageUrl) { setAutoApplyError('A body photo is required.'); return; }
+    if (!skinMaskUrl) { setAutoApplyError('Auto apply needs a skin mask.'); return; }
+    if (!selectedLayer) { setAutoApplyError('Select a tattoo layer first.'); return; }
+
+    setIsAutoApplying(true);
+    try {
+      const result = await computeAutoBlendIf({
+        bodyImageUrl,
+        skinMaskUrl,
+        layer: selectedLayer,
+        canvasWidth,
+        canvasHeight,
+      });
+      if (!result) throw new Error('Not enough skin found under the tattoo.');
+      if (!selectedLayer.isRealismMode) toggleRealismMode(selectedLayer.id);
+      setBlendIf(selectedLayer.id, result.a, result.b, result.c, result.d);
+    } catch (err) {
+      setAutoApplyError(err instanceof Error ? err.message : 'Auto blend failed.');
+    } finally {
+      setIsAutoApplying(false);
+    }
+  }, [bodyImageUrl, skinMaskUrl, selectedLayer, canvasWidth, canvasHeight, toggleRealismMode, setBlendIf]);
+
   const sorted = [...layers].sort((a, b) => a.orderIndex - b.orderIndex);
 
   const layerList = (
     <div className="flex flex-col gap-1">
-      <p className="text-xs text-[#555] uppercase tracking-wider px-1">Layers</p>
+      <p className="text-xs text-[#a1a1aa] uppercase tracking-wider px-1">Layers</p>
       {[...sorted].reverse().map((layer, reversedIdx) => {
         const originalIdx = sorted.length - 1 - reversedIdx;
         const isSelected = layer.id === selectedId;
         return (
           <div
             key={layer.id}
-            className={`flex items-center gap-2 p-2 rounded-lg cursor-pointer transition-colors ${isSelected ? 'bg-[#1a2a3a] border border-[#2291ff]/40' : 'bg-[#111] border border-transparent hover:border-[#333]'}`}
+            className={`flex items-center gap-2 p-2 rounded-lg cursor-pointer transition-colors ${isSelected ? 'bg-[#f19a3e]/15 border border-[#f19a3e]/50' : 'bg-[#232329] border border-transparent hover:border-white/15'}`}
             onClick={() => selectLayer(isSelected ? null : layer.id)}
           >
-            <div className="w-10 h-10 rounded-md bg-[#1a1a1a] overflow-hidden shrink-0 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-md bg-checkerboard overflow-hidden shrink-0 flex items-center justify-center">
               <img src={layer.imageUrl} alt="" className="w-full h-full object-contain" />
             </div>
-            <span className="flex-1 text-xs text-[#888] truncate">Layer {layer.orderIndex + 1}</span>
+            <span className="flex-1 text-xs text-[#a1a1aa] truncate">Layer {layer.orderIndex + 1}</span>
             <div className="flex flex-col gap-0.5">
               <button
                 type="button"
                 onClick={(e) => { e.stopPropagation(); reorderLayer(layer.id, 'up'); }}
                 disabled={originalIdx === sorted.length - 1}
-                className="p-0.5 text-[#555] hover:text-[#f5f5f5] disabled:opacity-20 transition-colors"
+                className="p-0.5 text-[#a1a1aa] hover:text-[#fafafa] disabled:opacity-20 transition-colors"
                 aria-label="Move layer up"
               >
                 <ChevronUp size={12} />
@@ -149,7 +179,7 @@ export default function EditorPage() {
                 type="button"
                 onClick={(e) => { e.stopPropagation(); reorderLayer(layer.id, 'down'); }}
                 disabled={originalIdx === 0}
-                className="p-0.5 text-[#555] hover:text-[#f5f5f5] disabled:opacity-20 transition-colors"
+                className="p-0.5 text-[#a1a1aa] hover:text-[#fafafa] disabled:opacity-20 transition-colors"
                 aria-label="Move layer down"
               >
                 <ChevronDown size={12} />
@@ -158,7 +188,7 @@ export default function EditorPage() {
             <button
               type="button"
               onClick={(e) => { e.stopPropagation(); removeLayer(layer.id); }}
-              className="p-1 text-[#555] hover:text-red-400 transition-colors"
+              className="p-1 text-[#a1a1aa] hover:text-red-400 transition-colors"
               aria-label="Delete layer"
             >
               <Trash2 size={13} />
@@ -169,15 +199,66 @@ export default function EditorPage() {
     </div>
   );
 
+  const blendPanel = bodyImageUrl && selectedLayer && (
+    <div className="flex flex-col gap-3 border-t border-white/10 pt-4">
+      <div className="flex items-center justify-between">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-wider text-[#fafafa]">Blend</p>
+          <p className="text-[10px] uppercase tracking-wider text-[#71717a]">Underlying Layer</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => toggleRealismMode(selectedLayer.id)}
+          className={`rounded-md px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider transition-colors ${
+            selectedLayer.isRealismMode
+              ? 'bg-[#f19a3e] text-[#053c5e] hover:bg-[#e8882a]'
+              : 'bg-[#232329] text-[#a1a1aa] hover:text-[#fafafa]'
+          }`}
+        >
+          {selectedLayer.isRealismMode ? 'On' : 'Off'}
+        </button>
+      </div>
+
+      {selectedLayer.isRealismMode && (
+        <>
+          <button
+            type="button"
+            onClick={handleAutoBlendIf}
+            disabled={isAutoApplying || !skinMaskUrl}
+            className="flex items-center justify-center gap-2 w-full py-2.5 bg-[#232329] border border-white/10 rounded-lg text-xs font-bold uppercase tracking-wider text-[#f19a3e] hover:bg-[#2a2a31] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+          >
+            {isAutoApplying ? <Loader2 size={13} className="animate-spin" /> : <Sparkles size={13} />}
+            {isAutoApplying ? 'Applying...' : 'Auto Apply'}
+          </button>
+          {autoApplyError && <p className="text-[11px] text-red-400">{autoApplyError}</p>}
+          <BlendIfSlider
+            shadowFadeStart={selectedLayer.shadowFadeStart}
+            shadowFadeEnd={selectedLayer.shadowFadeEnd}
+            highlightFadeStart={selectedLayer.highlightFadeStart}
+            highlightFadeEnd={selectedLayer.highlightFadeEnd}
+            onChange={(a, b, c, d) => setBlendIf(selectedLayer.id, a, b, c, d)}
+          />
+          <div className="flex justify-between px-1 text-[10px] uppercase tracking-wider text-[#71717a]">
+            <span>0</span>
+            <span>255</span>
+          </div>
+        </>
+      )}
+    </div>
+  );
+
   return (
-    <div className="h-screen flex flex-col overflow-hidden">
+    <div className="hero-plus-dark text-[#fafafa] min-h-screen flex flex-col">
+      {/* Full-screen editor tool */}
+      <div className="flex h-[100dvh] flex-col overflow-hidden">
       <Header
         step={3}
+        dark
         right={
           <button
             type="button"
             onClick={() => router.push('/body')}
-            className="flex items-center gap-1 text-xs font-bold text-[#999] hover:text-[#111] transition-colors"
+            className="flex items-center gap-1 text-xs font-bold text-[#a1a1aa] hover:text-[#fafafa] transition-colors"
           >
             <ChevronLeft size={16} />
             Back
@@ -185,22 +266,12 @@ export default function EditorPage() {
         }
       />
 
-      {/* Top Banner Ad — desktop only */}
-      <div className="shrink-0 hidden md:block">
-        <TopBannerAd />
-      </div>
-
       {/* Main */}
       <main className="flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden">
-        {/* Left Ad — desktop only */}
-        <div className="shrink-0 hidden lg:flex">
-          <LeftSidebarAd />
-        </div>
-
         {/* Canvas */}
         <div
           ref={canvasContainerRef}
-          className="flex-1 flex items-center justify-center md:overflow-hidden overflow-y-auto min-h-0 min-w-0"
+          className="flex-1 flex items-center justify-center md:overflow-hidden overflow-y-auto min-h-0 min-w-0 bg-[#161619]"
         >
           <div style={{ width: canvasWidth * canvasScale, height: canvasHeight * canvasScale, flexShrink: 0 }}>
             <div style={{ transform: `scale(${canvasScale})`, transformOrigin: 'top left' }}>
@@ -210,8 +281,8 @@ export default function EditorPage() {
         </div>
 
         {/* Right Sidebar — desktop only */}
-        <aside className="hidden lg:flex w-72 shrink-0 flex-col gap-4 p-4 overflow-y-auto border-l border-[#222]">
-          <div className="relative flex items-center justify-center gap-2 w-full py-3 bg-[#111] border border-dashed border-[#333] rounded-xl hover:border-[#2291ff] hover:text-[#2291ff] transition-colors text-sm font-medium cursor-pointer">
+        <aside className="hidden lg:flex w-72 shrink-0 flex-col gap-4 p-4 overflow-y-auto border-l border-white/10 bg-[#1b1b1f]">
+          <div className="relative flex items-center justify-center gap-2 w-full py-3 bg-[#232329] border border-dashed border-white/15 rounded-xl hover:border-[#f19a3e] hover:text-[#f19a3e] transition-colors text-sm font-medium cursor-pointer">
             <input
               type="file"
               accept="image/*"
@@ -224,7 +295,7 @@ export default function EditorPage() {
           </div>
 
           {processingCount > 0 && (
-            <div className="flex items-center gap-2 text-xs text-[#888]">
+            <div className="flex items-center gap-2 text-xs text-[#a1a1aa]">
               <Loader2 size={13} className="animate-spin" />
               Removing background{processingCount > 1 ? ` (${processingCount})` : ''}...
             </div>
@@ -237,6 +308,8 @@ export default function EditorPage() {
 
           {sorted.length > 0 && layerList}
 
+          {blendPanel}
+
           <button
             type="button"
             disabled={!canvasEl || layers.length === 0}
@@ -246,15 +319,13 @@ export default function EditorPage() {
             <Download size={16} />
             Download PNG
           </button>
-
-          <SidebarAd />
         </aside>
 
         {/* Mobile controls — mobile only */}
-        <div className="lg:hidden shrink-0 border-t border-[#222] bg-[#0a0a0a]">
+        <div className="lg:hidden shrink-0 border-t border-white/10 bg-[#1b1b1f]">
           {/* Action row */}
           <div className="flex gap-2 p-3">
-            <div className="relative flex-1 flex items-center justify-center gap-2 py-2.5 bg-[#111] border border-dashed border-[#333] rounded-xl text-sm font-medium hover:border-[#2291ff] hover:text-[#2291ff] transition-colors cursor-pointer">
+            <div className="relative flex-1 flex items-center justify-center gap-2 py-2.5 bg-[#232329] border border-dashed border-white/15 rounded-xl text-sm font-medium hover:border-[#f19a3e] hover:text-[#f19a3e] transition-colors cursor-pointer">
               <input
                 type="file"
                 accept="image/*"
@@ -293,9 +364,9 @@ export default function EditorPage() {
                   <div
                     key={layer.id}
                     onClick={() => selectLayer(isSelected ? null : layer.id)}
-                    className={`relative shrink-0 w-14 h-14 rounded-lg overflow-hidden cursor-pointer border-2 transition-colors ${isSelected ? 'border-[#2291ff]' : 'border-transparent'}`}
+                    className={`relative shrink-0 w-14 h-14 rounded-lg overflow-hidden cursor-pointer border-2 transition-colors ${isSelected ? 'border-[#f19a3e]' : 'border-transparent'}`}
                   >
-                    <img src={layer.imageUrl} alt="" className="w-full h-full object-contain bg-[#1a1a1a] p-1" />
+                    <img src={layer.imageUrl} alt="" className="w-full h-full object-contain bg-checkerboard p-1" />
                     <button
                       type="button"
                       onClick={(e) => { e.stopPropagation(); removeLayer(layer.id); }}
@@ -309,14 +380,40 @@ export default function EditorPage() {
               })}
             </div>
           )}
+
+          {blendPanel && <div className="px-3 pb-3">{blendPanel}</div>}
         </div>
       </main>
-
-      {/* Bottom Banner Ad — desktop only */}
-      <div className="shrink-0 hidden md:block">
-        <BottomBannerAd />
       </div>
 
+      {/* Helpful content — how to use the editor */}
+      <section className="w-full max-w-3xl mx-auto px-6 py-16 border-t border-white/10">
+        <h2 className="text-lg font-bold text-[#fafafa] mb-3">Using the editor</h2>
+        <p className="text-sm text-[#a1a1aa] leading-relaxed mb-4">
+          The preview is fully editable — position the design exactly where you
+          want it and fine-tune how it sits on your skin before you download.
+        </p>
+        <ul className="flex flex-col gap-2.5 text-sm text-[#a1a1aa] leading-relaxed list-none">
+          <li className="pl-4 border-l border-white/10">
+            Drag the tattoo to move it, and use the corner handles to scale and
+            rotate it to the right size.
+          </li>
+          <li className="pl-4 border-l border-white/10">
+            Add more than one design with &ldquo;Add Tattoo,&rdquo; then reorder
+            them using the up and down arrows in the layer list.
+          </li>
+          <li className="pl-4 border-l border-white/10">
+            Turn on <span className="font-semibold text-[#fafafa]">Blend</span> to
+            fade the design into your skin&apos;s natural light and shadow for a
+            realistic look — &ldquo;Auto Apply&rdquo; sets it automatically from
+            your photo.
+          </li>
+          <li className="pl-4 border-l border-white/10">
+            Download a PNG anytime. Your photos and designs stay in your browser
+            session and are never stored on our servers.
+          </li>
+        </ul>
+      </section>
     </div>
   );
 }

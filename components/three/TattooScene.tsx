@@ -71,6 +71,7 @@ function TattooLayerMesh({
   tattooTexture,
   depthTexture,
   skinMaskTexture,
+  bodyTexture,
   placeholder,
   canvasWidth,
   canvasHeight,
@@ -83,6 +84,7 @@ function TattooLayerMesh({
   tattooTexture: THREE.Texture;
   depthTexture: THREE.Texture | null;
   skinMaskTexture: THREE.Texture | null;
+  bodyTexture: THREE.Texture | null;
   placeholder: THREE.DataTexture;
   canvasWidth: number;
   canvasHeight: number;
@@ -110,6 +112,8 @@ function TattooLayerMesh({
         uDecalAspect: { value: 1 },
         uContrastGain: { value: 1.3 },
         uCanvasAspect: { value: 1 },
+        uUseBlendIf: { value: 0 },
+        uBlendIfParams: { value: new THREE.Vector4(0, 0, 200, 255) },
         uCoverUvRect: { value: new THREE.Vector4(0, 0, 1, 1) },
       },
       transparent: true,
@@ -124,9 +128,18 @@ function TattooLayerMesh({
     u.uHeightfield.value = depthTexture ?? placeholder;
     u.uDecalTexture.value = tattooTexture;
     u.uSkinMask.value = skinMaskTexture ?? placeholder;
+    u.uBodyTexture.value = bodyTexture ?? placeholder;
     u.uDisplaceAmount.value = depthTexture ? depthStrength : 0;
     u.uForeshortenK.value = depthTexture ? perspectiveK : 0;
     u.uContrastGain.value = contrastBoost;
+
+    u.uUseBlendIf.value = layer.isRealismMode && bodyTexture ? 1 : 0;
+    u.uBlendIfParams.value.set(
+      layer.shadowFadeStart,
+      layer.shadowFadeEnd,
+      layer.highlightFadeStart,
+      layer.highlightFadeEnd,
+    );
 
     const depthImg = depthTexture?.image as HTMLImageElement | undefined;
     u.uHeightfieldSize.value.set(depthImg?.width ?? 512, depthImg?.height ?? 512);
@@ -160,11 +173,12 @@ function TattooLayerMesh({
 }
 
 function TattooLayer({
-  layer, depthTexture, skinMaskTexture, placeholder, canvasWidth, canvasHeight, zIndex, depthStrength, perspectiveK, contrastBoost,
+  layer, depthTexture, skinMaskTexture, bodyTexture, placeholder, canvasWidth, canvasHeight, zIndex, depthStrength, perspectiveK, contrastBoost,
 }: {
   layer: LayerState;
   depthTexture: THREE.Texture | null;
   skinMaskTexture: THREE.Texture | null;
+  bodyTexture: THREE.Texture | null;
   placeholder: THREE.DataTexture;
   canvasWidth: number;
   canvasHeight: number;
@@ -181,6 +195,7 @@ function TattooLayer({
       tattooTexture={tattooTexture}
       depthTexture={depthTexture}
       skinMaskTexture={skinMaskTexture}
+      bodyTexture={bodyTexture}
       placeholder={placeholder}
       canvasWidth={canvasWidth}
       canvasHeight={canvasHeight}
@@ -195,6 +210,7 @@ function TattooLayer({
 export function TattooScene() {
   const canvasWidth = useEditorStore((s) => s.canvasWidth);
   const canvasHeight = useEditorStore((s) => s.canvasHeight);
+  const bodyImageUrl = useEditorStore((s) => s.bodyImageUrl);
   const depthMapUrl = useEditorStore((s) => s.depthMapUrl);
   const skinMaskUrl = useEditorStore((s) => s.skinMaskUrl);
   const layers = useEditorStore((s) => s.layers);
@@ -204,6 +220,7 @@ export function TattooScene() {
 
   const depthTexture = useOptionalTexture(depthMapUrl);
   const skinMaskTexture = useOptionalTexture(skinMaskUrl);
+  const bodyTexture = useOptionalTexture(bodyImageUrl);
 
   const placeholder = useMemo(() => createPlaceholder(), []);
   useEffect(() => () => { placeholder.dispose(); }, [placeholder]);
@@ -218,6 +235,7 @@ export function TattooScene() {
           layer={layer}
           depthTexture={depthTexture}
           skinMaskTexture={skinMaskTexture}
+          bodyTexture={bodyTexture}
           placeholder={placeholder}
           canvasWidth={canvasWidth}
           canvasHeight={canvasHeight}

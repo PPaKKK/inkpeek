@@ -49,6 +49,8 @@ uniform float uDecalAspect;
 uniform float uCanvasAspect;
 uniform float uForeshortenK;
 uniform float uContrastGain;
+uniform float uUseBlendIf;       // 0 or 1
+uniform vec4 uBlendIfParams;     // A, B, C, D on 0..255 range
 uniform vec4 uCoverUvRect;
 
 void main() {
@@ -92,7 +94,31 @@ void main() {
   float skinAlpha = texture2D(uSkinMask, coverUv).a;
   float maskWeight = smoothstep(0.0, 0.3, skinAlpha);
 
-  float finalAlpha = decal.a * maskWeight;
+  // --- Blend If (Photoshop "Underlying Layer") ---
+  // Fade the tattoo where the skin beneath is too dark (shadows) or too bright
+  // (highlights), so ink reads as absorbed into the surface.
+  float blendIfFactor = 1.0;
+  if (uUseBlendIf > 0.5) {
+    vec3 body = texture2D(uBodyTexture, coverUv).rgb;
+    float luminance = dot(body, vec3(0.2126, 0.7152, 0.0722)) * 255.0;
+
+    float shadowFadeStart = uBlendIfParams.x;     // A
+    float shadowFadeEnd = uBlendIfParams.y;       // B
+    float highlightFadeStart = uBlendIfParams.z;  // C
+    float highlightFadeEnd = uBlendIfParams.w;    // D
+
+    float shadowFactor = (shadowFadeEnd > shadowFadeStart)
+      ? smoothstep(shadowFadeStart, shadowFadeEnd, luminance)
+      : step(shadowFadeStart, luminance);
+
+    float highlightFactor = (highlightFadeEnd > highlightFadeStart)
+      ? (1.0 - smoothstep(highlightFadeStart, highlightFadeEnd, luminance))
+      : (1.0 - step(highlightFadeStart, luminance));
+
+    blendIfFactor = shadowFactor * highlightFactor;
+  }
+
+  float finalAlpha = decal.a * maskWeight * blendIfFactor;
 
   gl_FragColor = vec4(decal.rgb, finalAlpha);
 }

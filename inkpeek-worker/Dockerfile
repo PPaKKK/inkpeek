@@ -19,6 +19,9 @@ RUN python -c "from transformers import AutoImageProcessor, AutoModelForDepthEst
     AutoImageProcessor.from_pretrained('depth-anything/Depth-Anything-V2-Base-hf'); \
     AutoModelForDepthEstimation.from_pretrained('depth-anything/Depth-Anything-V2-Base-hf')"
 
+# Prefetch rembg model (179MB) so it's baked into the image
+RUN python -c "from rembg import new_session; new_session('isnet-general-use')"
+
 COPY . .
 
 EXPOSE 8000

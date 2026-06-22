@@ -1,156 +1,383 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ChevronLeft } from 'lucide-react';
-import { Header } from '@/components/Header';
+import {
+  ChevronLeft,
+  ChevronRight,
+  Check,
+  ArrowRight,
+  Zap,
+  Eye,
+  Clock,
+  Ruler,
+  MapPin,
+} from 'lucide-react';
 
 export const metadata: Metadata = {
   title: 'About — inkPEEK',
   description:
-    'inkPEEK is a free web tool that lets you preview a tattoo on your body before getting inked. Built by a solo developer who was once thinking about getting a tattoo.',
+    'How inkPEEK works, why previewing a tattoo before you commit matters, and a guide to tattoo styles, placement, and photo tips for a regret-free decision.',
 };
+
+// Hub anchor navigation (animalface style: content stays expanded, nav jumps to section)
+// `nav` = short label for the top pill bar, `label` = full section heading
+const SECTIONS = [
+  { id: 'why', nav: 'Why preview', label: 'Why preview first' },
+  { id: 'styles', nav: 'Styles', label: 'Tattoo styles' },
+  { id: 'placement', nav: 'Placement', label: 'Placement guide' },
+  { id: 'how', nav: 'How it works', label: 'How inkPEEK works' },
+  { id: 'tips', nav: 'Photo tips', label: 'Photo tips' },
+  { id: 'try', nav: 'Try it', label: 'Try it free' },
+];
+
+// Shared box style for every hub section
+const SECTION_BOX = 'scroll-mt-24 rounded-2xl border border-white/10 bg-[#202025] p-6';
+
+// Placement — factors to weigh when choosing a spot
+const PLACEMENT_FACTORS = [
+  {
+    icon: Zap,
+    tint: '#fee2e2',
+    fg: '#dc2626',
+    title: 'Pain',
+    body: 'Areas close to bone or with thin skin (ribs, ankles, hands) generally hurt more, while fleshier spots like the outer forearm or thigh tend to be easier.',
+  },
+  {
+    icon: Eye,
+    tint: '#e8f2ff',
+    fg: '#2291ff',
+    title: 'Visibility & setting',
+    body: 'Hands, neck, and face are hard to cover day to day. Think about how visible you want it to be for work and everyday life.',
+  },
+  {
+    icon: Clock,
+    tint: '#fff8ef',
+    fg: '#d97706',
+    title: 'How it ages',
+    body: 'High-friction areas like hands and feet can fade faster, and frequent sun exposure or major weight changes can affect a tattoo over time.',
+  },
+  {
+    icon: Ruler,
+    tint: '#f1ebfe',
+    fg: '#7c3aed',
+    title: 'Size & shape',
+    body: 'The curve and surface area of a spot decide what size works. Long, flowing designs suit arms and calves; broad pieces fit the back and thigh.',
+  },
+];
+
+// Placement — popular body areas (informational, not links)
+const PLACEMENT_AREAS = [
+  { name: 'Forearm', note: 'Visible with moderate pain — a popular first tattoo.' },
+  { name: 'Upper arm', note: 'Roomy and easy to cover, fits a wide range of sizes.' },
+  { name: 'Wrist', note: 'Best for small, delicate designs.' },
+  { name: 'Back', note: 'Lots of space for large pieces.' },
+  { name: 'Thigh', note: 'Broad and less painful, great for color work.' },
+  { name: 'Ankle', note: 'Suits small designs, though it can be tender.' },
+];
+
+// How it works — the product flow (Upload Tattoo → Body Photo → Preview)
+const HOW_STEPS = [
+  {
+    title: 'Upload your design',
+    body: 'Add your tattoo design as a PNG or JPG. inkPEEK removes the background automatically, leaving just the linework.',
+  },
+  {
+    title: 'Upload your body photo',
+    body: 'Take a photo of the spot where you want the tattoo and upload it.',
+  },
+  {
+    title: 'Depth analysis & blend',
+    body: "AI estimates the contours and depth in your photo, lays the design onto your skin following its curve and angle, and blends it into your skin's natural light and shadow.",
+  },
+  {
+    title: 'Preview & adjust',
+    body: 'Check the result and fine-tune the position and size until it looks right.',
+  },
+];
+
+// Photo tips — checklist for a better preview
+const PHOTO_TIPS = [
+  {
+    title: 'Bright, even lighting',
+    body: 'Natural light works best. Avoid harsh shadows and strong backlight.',
+  },
+  {
+    title: 'Face the camera straight on',
+    body: "Aim the camera straight at the area rather than from a sharp angle — a head-on shot gives inkPEEK the clearest read of your skin's shape.",
+  },
+  {
+    title: 'Fill the frame',
+    body: "Don't shoot from too far — let the spot where you want the tattoo fill the frame.",
+  },
+  {
+    title: 'Keep it sharp',
+    body: "Hold steady and focus so the shot isn't blurry.",
+  },
+  {
+    title: 'Clean background',
+    body: 'A simple background makes background removal and blending look more natural.',
+  },
+  {
+    title: 'Show bare skin',
+    body: "Don't cover the target area with clothing or accessories.",
+  },
+];
+
+const WHY_POINTS = [
+  {
+    title: "What you imagine isn't what you get",
+    body: "Size, angle, and placement are hard to judge until the design is actually on your body. Most regret — “I wish I'd gone smaller,” “the placement feels off” — comes from never seeing it first.",
+  },
+  {
+    title: 'Undoing it is expensive',
+    body: 'If you change your mind, your options are a cover-up or laser removal — both costly, painful, and spread across multiple sessions. Getting it right the first time is by far the cheapest path.',
+  },
+  {
+    title: 'It helps you decide and communicate',
+    body: 'A preview lets you settle on style, size, and placement with confidence, and makes it easier to show your artist exactly what you have in mind. It also gives an impulsive decision a moment to breathe.',
+  },
+];
 
 export default function AboutPage() {
   return (
-    <div className="min-h-screen flex flex-col">
-      <Header
-        right={
-          <Link
-            href="/"
-            className="flex items-center gap-1 text-sm text-[#888] hover:text-[#f5f5f5] transition-colors"
-          >
-            <ChevronLeft size={16} />
-            Back
-          </Link>
-        }
-      />
+    <div className="hero-plus-dark min-h-screen flex flex-col">
+      {/* Header */}
+      <header className="flex items-center justify-between px-6 py-4">
+        <Link href="/" className="text-xl font-bold tracking-tight text-[#fafafa]">
+          ink<span className="text-[#f19a3e]">PEEK</span>
+        </Link>
+        <Link
+          href="/"
+          className="flex items-center gap-1 text-sm text-[#a1a1aa] hover:text-[#fafafa] transition-colors"
+        >
+          <ChevronLeft size={16} />
+          Back
+        </Link>
+      </header>
 
-      {/* Main */}
-      <main className="flex-1 w-full max-w-3xl mx-auto px-6 py-12">
-        {/* Title */}
-        <div className="mb-10">
-          <h1 className="text-3xl font-bold mb-3">About inkPEEK</h1>
-          <p className="text-sm text-[#666]">Try before you ink.</p>
+      <main className="flex-1 w-full max-w-5xl mx-auto px-6 py-12">
+        {/* Hero */}
+        <div className="mb-8">
+          <h1 className="text-3xl sm:text-4xl font-bold mb-3 text-[#fafafa]">
+            About inkPEEK
+          </h1>
+          <p className="text-base text-[#a1a1aa] leading-relaxed max-w-2xl">
+            A tattoo stays with you for life. Here&apos;s why it&apos;s worth
+            previewing before you commit, a look at the main styles and
+            placements, and how inkPEEK puts your design onto a photo of your own
+            body — everything you need to decide with confidence.
+          </p>
         </div>
 
-        <div className="flex flex-col gap-10 text-[#ccc] leading-relaxed">
+        {/* Anchor navigation — single horizontal row, scrolls sideways on overflow */}
+        <nav className="mb-14 flex gap-2 overflow-x-auto whitespace-nowrap py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {SECTIONS.map((s) => (
+            <a
+              key={s.id}
+              href={`#${s.id}`}
+              className="shrink-0 rounded-full border border-white/10 bg-[#232329] px-4 py-2 text-sm text-[#a1a1aa] hover:text-[#fafafa] hover:border-white/25 transition-colors"
+            >
+              {s.nav}
+            </a>
+          ))}
+        </nav>
 
-          {/* Intro */}
-          <section>
-            <p>
-              inkPEEK is a free web tool that lets you preview how a tattoo design would look on your
-              body — before you ever sit in the chair.
+        {/* Sections (always expanded) */}
+        <div className="flex flex-col gap-10 text-[#a1a1aa] leading-relaxed">
+          {/* 1. Why preview first */}
+          <section id="why" className={SECTION_BOX}>
+            <h2 className="text-2xl font-bold text-[#fafafa] mb-4">Why preview first</h2>
+            <p className="mb-6">
+              A tattoo is permanent — once it&apos;s on, it&apos;s with you for life. Picturing a
+              design in your head is one thing; seeing how it actually sits on your skin is another.
+              A design on paper is flat, but your body is curved, lit, and shadowed — and the same
+              design reads completely differently on a forearm than on a wrist.
             </p>
-          </section>
-
-          {/* The story */}
-          <section>
-            <h2 className="text-xl font-bold text-[#f5f5f5] mb-3">
-              The story behind inkPEEK
-            </h2>
             <div className="flex flex-col gap-3">
-              <p>I built inkPEEK because I was thinking about getting a tattoo.</p>
-              <p>
-                I had a design I liked, and I knew where on my body I wanted it, but I couldn&apos;t
-                actually <em className="text-[#f5f5f5] not-italic font-medium">see</em> it. I&apos;d
-                stare at the reference image, then look at my arm, then back at the reference, and
-                try to imagine the two combined. Stencils at the studio help a little, but by then
-                you&apos;ve already booked the appointment.
-              </p>
-              <p>
-                I tried the usual workarounds — overlaying images in Photoshop, asking artists to
-                mock something up — and none of it really worked. The result always looked flat,
-                pasted on, like a sticker. Skin has curves, depth, lighting. A tattoo on a forearm
-                doesn&apos;t sit the same way it sits on a piece of paper.
-              </p>
-              <p>
-                So I built the thing I wished existed: a tool that takes a photo of your body, takes
-                a tattoo design, and shows you a preview that actually looks like it&apos;s{' '}
-                <em className="text-[#f5f5f5] not-italic font-medium">on</em> you. Not pasted on
-                top — sitting on the skin, following the contour, matching the angle.
-              </p>
-              <p>
-                That&apos;s all inkPEEK does. It doesn&apos;t try to be a tattoo studio, a
-                marketplace, or a social network. It&apos;s one tool, doing one job, for the moment
-                right before you commit.
-              </p>
+              {WHY_POINTS.map((point, i) => (
+                <div
+                  key={point.title}
+                  className="flex gap-4 rounded-xl border border-white/10 bg-[#232329] p-5"
+                >
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#f19a3e] text-sm font-bold text-white">
+                    {i + 1}
+                  </span>
+                  <div>
+                    <h3 className="mb-1 font-semibold text-[#fafafa]">{point.title}</h3>
+                    <p className="text-sm text-[#a1a1aa]">{point.body}</p>
+                  </div>
+                </div>
+              ))}
             </div>
-          </section>
-
-          {/* How it works */}
-          <section>
-            <h2 className="text-xl font-bold text-[#f5f5f5] mb-3">How it works</h2>
-            <ul className="flex flex-col gap-2 list-none">
-              <li className="pl-4 border-l border-[#333]">
-                <strong className="text-[#f5f5f5]">Upload a photo</strong> of the body part where
-                you want the tattoo.
-              </li>
-              <li className="pl-4 border-l border-[#333]">
-                <strong className="text-[#f5f5f5]">Upload the tattoo design</strong> as a PNG or
-                JPG.
-              </li>
-              <li className="pl-4 border-l border-[#333]">
-                <strong className="text-[#f5f5f5]">Preview the result</strong> — inkPEEK uses depth
-                estimation and background removal to blend the design onto your skin naturally.
-              </li>
-            </ul>
-            <p className="mt-3 text-[#888]">
-              That&apos;s it. No account. No payment. No &quot;premium tier.&quot;
+            <p className="mt-6">
+              inkPEEK is built for exactly that moment — right before you commit. Drop a design onto
+              a photo of your own body and see how it looks before the needle ever touches skin.
             </p>
           </section>
 
-          {/* Your privacy */}
-          <section>
-            <h2 className="text-xl font-bold text-[#f5f5f5] mb-3">Your privacy</h2>
-            <p className="mb-3">
-              Your photos are processed{' '}
-              <strong className="text-[#f5f5f5]">entirely in memory</strong> on our server and are{' '}
-              <strong className="text-[#f5f5f5]">never stored</strong> in any database or file
-              system. The preview result lives only in your browser&apos;s session storage and
-              disappears the moment you close the tab.
+          {/* 2. Tattoo styles — short pointer to the dedicated /tattoo-styles guide */}
+          <section id="styles" className={SECTION_BOX}>
+            <h2 className="text-2xl font-bold text-[#fafafa] mb-4">Tattoo styles</h2>
+            <p className="mb-4">
+              The style you choose changes everything about how a tattoo feels. The same motif can
+              read completely differently as thin linework or as bold, solid black. We cover the
+              main styles — fine-line, lettering, blackwork, traditional, neo-traditional, Japanese,
+              geometric, Chicano, and new school — each with its look, common motifs, and best
+              placements.
             </p>
-            <p className="mb-3">
-              <strong className="text-[#f5f5f5]">
-                We do not use your uploads to train AI models.
-              </strong>{' '}
-              Ever.
+            <p className="mb-6">
+              Browse them all on our dedicated styles guide, then drop your favorite onto a photo of
+              your own body with inkPEEK.
             </p>
-            <p className="text-[#888]">
-              For full details, see our{' '}
-              <Link href="/privacy" className="text-[#2291ff] hover:underline">
+            <Link
+              href="/tattoo-styles"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#f19a3e] px-6 py-3 text-sm font-bold text-[#053c5e] transition-colors hover:bg-[#e8882a]"
+            >
+              Explore all tattoo styles
+              <ChevronRight size={16} />
+            </Link>
+          </section>
+
+          {/* 3. Placement guide */}
+          <section id="placement" className={SECTION_BOX}>
+            <h2 className="text-2xl font-bold text-[#fafafa] mb-4">Placement guide</h2>
+            <p className="mb-6">
+              Where you place a tattoo affects how much it hurts, how visible it is, and how well it
+              holds up over time. Placement matters just as much as the design itself. Think through
+              the factors below, then drop your design onto a photo of that exact spot with inkPEEK
+              to judge size and position far more accurately.
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {PLACEMENT_FACTORS.map((factor) => {
+                const Icon = factor.icon;
+                return (
+                  <div
+                    key={factor.title}
+                    className="rounded-xl border border-white/10 bg-[#232329] p-5"
+                  >
+                    <div className="mb-2 flex items-center gap-2.5">
+                      <span
+                        className="flex h-8 w-8 items-center justify-center rounded-lg"
+                        style={{ backgroundColor: factor.tint, color: factor.fg }}
+                      >
+                        <Icon size={18} />
+                      </span>
+                      <h3 className="font-semibold text-[#fafafa]">{factor.title}</h3>
+                    </div>
+                    <p className="text-sm text-[#a1a1aa]">{factor.body}</p>
+                  </div>
+                );
+              })}
+            </div>
+
+            <p className="mt-4 text-sm">
+              Wondering how much each spot hurts? See our{' '}
+              <Link href="/guides/tattoo-pain" className="text-[#f19a3e] hover:underline">
+                tattoo pain guide
+              </Link>{' '}
+              for a full breakdown by body part.
+            </p>
+
+            <h3 className="mt-8 mb-3 text-lg font-bold text-[#fafafa]">Popular placements</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {PLACEMENT_AREAS.map((area) => (
+                <div
+                  key={area.name}
+                  className="rounded-xl border border-white/10 bg-[#232329] p-4"
+                >
+                  <div className="mb-0.5 flex items-center gap-1.5">
+                    <MapPin size={14} className="text-[#16a34a]" />
+                    <h4 className="font-semibold text-[#fafafa]">{area.name}</h4>
+                  </div>
+                  <p className="text-sm text-[#a1a1aa]">{area.note}</p>
+                </div>
+              ))}
+            </div>
+
+            <p className="mt-6">
+              Once you&apos;ve picked a spot, photograph it and upload it to inkPEEK to see exactly
+              how your design sits before you commit.
+            </p>
+          </section>
+
+          {/* 4. How inkPEEK works */}
+          <section id="how" className={SECTION_BOX}>
+            <h2 className="text-2xl font-bold text-[#fafafa] mb-4">How inkPEEK works</h2>
+            <p className="mb-6">
+              Paste an image on top and it looks like a sticker — flat, ignoring the fact that skin
+              curves and catches light. inkPEEK isn&apos;t a simple overlay: it reads the depth in
+              your photo, wraps the design onto your skin at the right curve and angle, and blends it
+              into your skin&apos;s light and shadow. No account, no install — it runs right in your
+              browser.
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              {HOW_STEPS.map((step, i) => (
+                <div
+                  key={step.title}
+                  className="rounded-xl border border-white/10 bg-[#232329] p-5"
+                >
+                  <span className="mb-3 flex h-8 w-8 items-center justify-center rounded-full bg-[#f19a3e] text-sm font-bold text-white">
+                    {i + 1}
+                  </span>
+                  <h3 className="mb-1 font-semibold text-[#fafafa]">{step.title}</h3>
+                  <p className="text-sm text-[#a1a1aa]">{step.body}</p>
+                </div>
+              ))}
+            </div>
+            <p className="mt-6">
+              Under the hood, inkPEEK uses depth estimation, background removal, and luminance-based
+              blending — so your design looks engraved into the skin, not pasted on top.
+            </p>
+            <p className="mt-3 text-sm text-[#a1a1aa]">
+              Your photos are processed in server memory only and are never stored. See our{' '}
+              <Link href="/privacy" className="text-[#f19a3e] hover:underline">
                 Privacy Policy
               </Link>{' '}
-              and{' '}
-              <Link href="/terms" className="text-[#2291ff] hover:underline">
-                Terms of Service
-              </Link>
-              .
+              for details.
             </p>
           </section>
 
-          {/* About the maker */}
-          <section>
-            <h2 className="text-xl font-bold text-[#f5f5f5] mb-3">About the maker</h2>
-            <p className="mb-3">
-              inkPEEK is built and operated by a solo developer who goes by{' '}
-              <strong className="text-[#f5f5f5]">inkPEEK</strong>, based in the Republic of Korea.
-              The service is offered free of charge; operating costs are covered by ads served
-              through Google AdSense.
+          {/* 5. Photo tips */}
+          <section id="tips" className={SECTION_BOX}>
+            <h2 className="text-2xl font-bold text-[#fafafa] mb-4">Photo tips</h2>
+            <p className="mb-6">
+              A good result starts with a good photo. Follow the tips below and inkPEEK can read your
+              photo more accurately, giving you a far more natural preview.
             </p>
-            <p className="mb-4">
-              If you have feedback, a bug to report, or a deletion request, please reach out:
-            </p>
-            <div className="p-4 bg-[#111] rounded-xl border border-[#222]">
-              <p className="text-[#f5f5f5] font-semibold">inkPEEK</p>
-              <p className="text-sm text-[#888] mt-1">Contact</p>
-              <a
-                href="mailto:qkrxogus53@gmail.com"
-                className="text-[#2291ff] hover:underline mt-2 block"
-              >
-                qkrxogus53@gmail.com
-              </a>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {PHOTO_TIPS.map((tip) => (
+                <div
+                  key={tip.title}
+                  className="flex gap-3 rounded-xl border border-white/10 bg-[#232329] p-5"
+                >
+                  <Check size={18} className="mt-0.5 shrink-0 text-[#16a34a]" />
+                  <div>
+                    <h3 className="mb-1 font-semibold text-[#fafafa]">{tip.title}</h3>
+                    <p className="text-sm text-[#a1a1aa]">{tip.body}</p>
+                  </div>
+                </div>
+              ))}
             </div>
+            <p className="mt-6">
+              It doesn&apos;t have to be perfect — even a few of these will noticeably improve your
+              result.
+            </p>
           </section>
 
+          {/* 6. Try it free */}
+          <section id="try" className={`${SECTION_BOX} text-center`}>
+            <h2 className="text-2xl font-bold text-[#fafafa] mb-3">Try it free</h2>
+            <p className="mb-6 text-[#a1a1aa]">
+              Now it&apos;s your turn. Drop in a design and see it on your own body.
+            </p>
+            <Link
+              href="/upload"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#f19a3e] px-8 py-3.5 text-sm font-bold text-[#053c5e] transition-colors hover:bg-[#e8882a]"
+            >
+              Start your preview
+              <ArrowRight size={18} />
+            </Link>
+            <p className="mt-4 text-sm text-[#a1a1aa]">Free · No sign-up · Photos never stored</p>
+          </section>
         </div>
       </main>
     </div>

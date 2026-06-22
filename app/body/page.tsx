@@ -3,7 +3,7 @@
 import { useCallback, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Upload, ChevronRight, ChevronLeft } from 'lucide-react';
-import { ProcessingPopupAd } from '@/components/ads/ProcessingPopupAd';
+import { ProcessingOverlay } from '@/components/ProcessingOverlay';
 import { Header } from '@/components/Header';
 import { useEditorStore } from '@/store/editorStore';
 import { loadTattooUrls } from '@/lib/session';
@@ -88,21 +88,21 @@ export default function BodyUploadPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <Header step={2} />
+    <div className="hero-plus-dark min-h-screen flex flex-col">
+      <Header step={2} dark />
 
       {/* Main */}
       <main className="flex-1 flex flex-col items-center justify-center px-6 py-16 gap-10 max-w-2xl mx-auto w-full">
         <div className="text-center flex flex-col gap-3">
-          <h1 className="text-4xl text-[#f0f0f0]">Upload a Body Photo</h1>
-          <p className="text-[#7ab0c8] text-xs leading-relaxed">
+          <h1 className="text-4xl text-[#fafafa]">Upload a Body Photo</h1>
+          <p className="text-[#a1a1aa] text-xs leading-relaxed">
             Take a clear photo of the area where you want the tattoo.
           </p>
         </div>
 
         {bodyUrl ? (
           <div className="relative w-full max-w-sm mx-auto">
-            <img src={bodyUrl} alt="Body" className="w-full rounded-2xl object-cover max-h-96 border border-[#0d5a8a]" />
+            <img src={bodyUrl} alt="Body" className="w-full rounded-2xl object-cover max-h-96 border border-white/10" />
             <button
               type="button"
               onClick={() => { setBodyUrl(null); setBodyFile(null); }}
@@ -114,17 +114,17 @@ export default function BodyUploadPage() {
         ) : (
           <label
             htmlFor="body-file-input"
-            className={`w-full border border-dashed rounded-2xl p-14 flex flex-col items-center gap-5 cursor-pointer transition-colors bg-[#064571] ${isDragging ? 'border-[#f19a3e] bg-[#f19a3e]/5' : 'border-[#0d5a8a] hover:border-[#5a9fc0]'}`}
+            className={`w-full border border-dashed rounded-2xl p-14 flex flex-col items-center gap-5 cursor-pointer transition-colors bg-[#232329] ${isDragging ? 'border-[#f19a3e] bg-[#f19a3e]/5' : 'border-white/15 hover:border-white/30'}`}
             onDrop={handleDrop}
             onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
             onDragLeave={() => setIsDragging(false)}
           >
-            <div className="w-12 h-12 rounded-xl bg-[#053c5e] border border-[#0d5a8a] flex items-center justify-center">
+            <div className="w-12 h-12 rounded-xl bg-[#2b2b32] border border-white/10 flex items-center justify-center">
               <Upload size={20} className="text-[#f19a3e]" />
             </div>
             <div className="text-center flex flex-col gap-1">
-              <p className="text-sm font-bold text-[#f0f0f0]">Drop body photo here</p>
-              <p className="text-xs text-[#3d7a9a]">or click to browse · PNG, JPG, WEBP</p>
+              <p className="text-sm font-bold text-[#fafafa]">Drop body photo here</p>
+              <p className="text-xs text-[#a1a1aa]">or click to browse · PNG, JPG, WEBP</p>
             </div>
           </label>
         )}
@@ -147,7 +147,7 @@ export default function BodyUploadPage() {
           <button
             type="button"
             onClick={() => router.push('/upload')}
-            className="flex items-center gap-2 px-6 py-3 border border-[#0d5a8a] bg-transparent rounded-xl text-xs font-bold text-[#7ab0c8] hover:border-[#5a9fc0] hover:text-[#f0f0f0] transition-colors"
+            className="flex items-center gap-2 px-6 py-3 border border-white/10 bg-transparent rounded-xl text-xs font-bold text-[#a1a1aa] hover:border-[#a1a1aa] hover:text-[#fafafa] transition-colors"
           >
             <ChevronLeft size={14} />
             Back
@@ -164,7 +164,41 @@ export default function BodyUploadPage() {
         </div>
       </main>
 
-      {isProcessing && <ProcessingPopupAd message="Analyzing your photo — this takes a few seconds..." />}
+      {/* Helpful content — tips for a good body photo */}
+      <section className="w-full max-w-2xl mx-auto px-6 pb-16">
+        <div className="border-t border-white/10 pt-10">
+          <h2 className="text-lg font-bold text-[#fafafa] mb-3">
+            Tips for a good body photo
+          </h2>
+          <p className="text-sm text-[#a1a1aa] leading-relaxed mb-4">
+            inkPEEK reads the depth and shape of your photo to wrap the design
+            onto your skin, so the clearer the shot, the more natural the preview:
+          </p>
+          <ul className="flex flex-col gap-2.5 text-sm text-[#a1a1aa] leading-relaxed list-none">
+            <li className="pl-4 border-l border-white/10">
+              Shoot in bright, even light and avoid harsh shadows or strong
+              backlight.
+            </li>
+            <li className="pl-4 border-l border-white/10">
+              Face the camera straight at the spot so inkPEEK reads your skin&apos;s
+              shape accurately.
+            </li>
+            <li className="pl-4 border-l border-white/10">
+              Fill the frame with the area you want the tattoo, and keep the shot
+              sharp and in focus.
+            </li>
+            <li className="pl-4 border-l border-white/10">
+              A plain background and bare skin — no clothing or accessories over
+              the spot — give the most natural blend.
+            </li>
+            <li className="pl-4 border-l border-white/10">
+              Your photo is analyzed in memory for depth and is never stored.
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      {isProcessing && <ProcessingOverlay message="Analyzing your photo — this takes a few seconds..." />}
     </div>
   );
 }

@@ -11,12 +11,26 @@ const STEPS: { n: Step; label: string }[] = [
 interface HeaderProps {
   step?: Step;
   right?: React.ReactNode;
+  dark?: boolean;
 }
 
-export function Header({ step, right }: HeaderProps) {
+export function Header({ step, right, dark = false }: HeaderProps) {
+  const headerClass = dark
+    ? 'border-b border-white/10 shrink-0'
+    : 'border-b border-[#e5e5e5] bg-white shrink-0';
+  const logoText = dark ? 'text-[#fafafa]' : 'text-[#1a1a1a]';
+  const activeText = dark ? 'text-[#fafafa]' : 'text-[#1a1a1a]';
+  const doneText = dark ? 'text-[#a1a1aa]' : 'text-[#71717a]';
+  const futureText = dark ? 'text-[#52525b]' : 'text-[#d4d4d4]';
+
   return (
-    <header className="flex items-center justify-between px-6 py-4 border-b border-[#0d5a8a] bg-[#053c5e] shrink-0">
-      <Link href="/" className="text-lg font-extrabold tracking-tight text-[#f0f0f0]">
+    <header
+      className={`flex items-center justify-between px-6 py-4 ${headerClass}`}
+    >
+      <Link
+        href="/"
+        className={`text-lg font-extrabold tracking-tight ${logoText}`}
+      >
         ink<span className="text-[#f19a3e]">PEEK</span>
       </Link>
 
@@ -25,24 +39,15 @@ export function Header({ step, right }: HeaderProps) {
           {STEPS.map(({ n, label }, i) => {
             const isActive = n === step;
             const isDone = n < step;
+            const color = isActive ? activeText : isDone ? doneText : futureText;
             return (
               <div key={n} className="flex items-center gap-2">
-                <span
-                  className={`tabular-nums font-bold ${
-                    isActive ? 'text-[#f0f0f0]' : isDone ? 'text-[#3d7a9a]' : 'text-[#1a5a7a]'
-                  }`}
-                >
-                  0{n}
-                </span>
-                <span
-                  className={
-                    isActive ? 'text-[#f0f0f0] font-semibold' : isDone ? 'text-[#3d7a9a]' : 'text-[#1a5a7a]'
-                  }
-                >
+                <span className={`tabular-nums font-bold ${color}`}>0{n}</span>
+                <span className={isActive ? `${activeText} font-semibold` : color}>
                   {label}
                 </span>
                 {i < STEPS.length - 1 && (
-                  <span className="text-[#1a5a7a] mx-1">/</span>
+                  <span className={`${futureText} mx-1`}>/</span>
                 )}
               </div>
             );

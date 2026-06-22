@@ -3,7 +3,7 @@
 import { useCallback, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Upload, X, ChevronRight, ChevronLeft, ImageIcon } from 'lucide-react';
-import { ProcessingPopupAd } from '@/components/ads/ProcessingPopupAd';
+import { ProcessingOverlay } from '@/components/ProcessingOverlay';
 import { Header } from '@/components/Header';
 import { saveTattooUrls } from '@/lib/session';
 import { getWorkerUrl } from '@/lib/workerUrl';
@@ -122,23 +122,23 @@ export default function TattooUploadPage() {
   const isReview = phase === 'review';
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <Header step={1} />
+    <div className="hero-plus-dark min-h-screen flex flex-col">
+      <Header step={1} dark />
 
       {/* Main */}
       <main className="flex-1 flex flex-col items-center justify-center px-6 py-16 gap-10 max-w-2xl mx-auto w-full">
         <div className="text-center flex flex-col gap-3">
           {isReview ? (
             <>
-              <h1 className="text-4xl text-[#f0f0f0]">Confirm Your Cutouts</h1>
-              <p className="text-[#7ab0c8] text-xs leading-relaxed">
+              <h1 className="text-4xl text-[#fafafa]">Confirm Your Cutouts</h1>
+              <p className="text-[#a1a1aa] text-xs leading-relaxed">
                 Backgrounds removed. Looks good? Continue to upload your body photo.
               </p>
             </>
           ) : (
             <>
-              <h1 className="text-4xl text-[#f0f0f0]">Upload Your Tattoo</h1>
-              <p className="text-[#7ab0c8] text-xs leading-relaxed">
+              <h1 className="text-4xl text-[#fafafa]">Upload Your Tattoo</h1>
+              <p className="text-[#a1a1aa] text-xs leading-relaxed">
                 Pick the designs you want, confirm the previews, then press Continue.
               </p>
             </>
@@ -148,7 +148,7 @@ export default function TattooUploadPage() {
         {/* Drop zone — only in select phase */}
         {!isReview && (
           <div
-            className={`relative w-full border border-dashed rounded-2xl p-14 flex flex-col items-center gap-5 cursor-pointer transition-colors bg-[#064571] ${isDragging ? 'border-[#f19a3e] bg-[#f19a3e]/5' : 'border-[#0d5a8a] hover:border-[#5a9fc0]'}`}
+            className={`relative w-full border border-dashed rounded-2xl p-14 flex flex-col items-center gap-5 cursor-pointer transition-colors bg-[#232329] ${isDragging ? 'border-[#f19a3e] bg-[#f19a3e]/5' : 'border-white/15 hover:border-white/30'}`}
             onDrop={handleDrop}
             onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
             onDragLeave={() => setIsDragging(false)}
@@ -164,12 +164,12 @@ export default function TattooUploadPage() {
                 e.target.value = '';
               }}
             />
-            <div className="w-12 h-12 rounded-xl bg-[#053c5e] border border-[#0d5a8a] flex items-center justify-center">
+            <div className="w-12 h-12 rounded-xl bg-[#2b2b32] border border-white/10 flex items-center justify-center">
               <Upload size={20} className="text-[#f19a3e]" />
             </div>
             <div className="text-center flex flex-col gap-1">
-              <p className="text-sm font-bold text-[#f0f0f0]">Drop tattoo images here</p>
-              <p className="text-xs text-[#3d7a9a]">or click to browse · PNG, JPG, WEBP</p>
+              <p className="text-sm font-bold text-[#fafafa]">Drop tattoo images here</p>
+              <p className="text-xs text-[#a1a1aa]">or click to browse · PNG, JPG, WEBP</p>
             </div>
           </div>
         )}
@@ -184,7 +184,7 @@ export default function TattooUploadPage() {
         {/* Preview grid */}
         {((isReview && cutouts.length > 0) || (!isReview && selected.length > 0)) && (
           <div className="w-full flex flex-col gap-3">
-            <p className="text-xs text-[#3d7a9a] uppercase tracking-widest">
+            <p className="text-xs text-[#a1a1aa] uppercase tracking-widest">
               {isReview
                 ? `${cutouts.length} cutout${cutouts.length > 1 ? 's' : ''} ready`
                 : `${selected.length} design${selected.length > 1 ? 's' : ''} selected`}
@@ -193,7 +193,7 @@ export default function TattooUploadPage() {
               {(isReview ? cutouts : selected.map((s) => s.previewUrl)).map((url, i) => (
                 <div
                   key={i}
-                  className={`relative aspect-square rounded-xl overflow-hidden group border border-[#0d5a8a] ${isReview ? 'bg-[#042f4d]' : 'bg-[#064571]'}`}
+                  className={`relative aspect-square rounded-xl overflow-hidden group border border-white/10 ${isReview ? 'bg-checkerboard' : 'bg-white'}`}
                 >
                   <img src={url} alt={`Tattoo ${i + 1}`} className="w-full h-full object-contain p-2" />
                   <button
@@ -207,7 +207,7 @@ export default function TattooUploadPage() {
               ))}
               {/* Add more — only in select phase */}
               {!isReview && (
-                <label className="relative aspect-square bg-[#042f4d] rounded-xl border border-dashed border-[#0d5a8a] flex flex-col items-center justify-center gap-1.5 hover:border-[#f19a3e] transition-colors cursor-pointer overflow-hidden">
+                <label className="relative aspect-square bg-[#232329] rounded-xl border border-dashed border-white/15 flex flex-col items-center justify-center gap-1.5 hover:border-[#f19a3e] transition-colors cursor-pointer overflow-hidden">
                   <input
                     type="file"
                     accept="image/*"
@@ -218,8 +218,8 @@ export default function TattooUploadPage() {
                       e.target.value = '';
                     }}
                   />
-                  <ImageIcon size={18} className="text-[#3d7a9a]" />
-                  <span className="text-xs text-[#3d7a9a]">Add more</span>
+                  <ImageIcon size={18} className="text-[#a1a1aa]" />
+                  <span className="text-xs text-[#a1a1aa]">Add more</span>
                 </label>
               )}
             </div>
@@ -232,7 +232,7 @@ export default function TattooUploadPage() {
             <button
               type="button"
               onClick={handleBackToSelect}
-              className="flex items-center gap-2 px-6 py-3 border border-[#0d5a8a] bg-transparent rounded-xl text-xs font-bold text-[#7ab0c8] hover:border-[#5a9fc0] hover:text-[#f0f0f0] transition-colors"
+              className="flex items-center gap-2 px-6 py-3 border border-white/10 bg-transparent rounded-xl text-xs font-bold text-[#a1a1aa] hover:border-[#d4d4d4] hover:text-[#fafafa] transition-colors"
             >
               <ChevronLeft size={14} />
               Back
@@ -260,8 +260,38 @@ export default function TattooUploadPage() {
         )}
       </main>
 
+      {/* Helpful content — tips for uploading a tattoo design */}
+      <section className="w-full max-w-2xl mx-auto px-6 pb-16">
+        <div className="border-t border-white/10 pt-10">
+          <h2 className="text-lg font-bold text-[#fafafa] mb-3">
+            Tips for a clean cutout
+          </h2>
+          <p className="text-sm text-[#a1a1aa] leading-relaxed mb-4">
+            inkPEEK removes the background from your design automatically so only
+            the line work remains. A few things help it come out crisp:
+          </p>
+          <ul className="flex flex-col gap-2.5 text-sm text-[#a1a1aa] leading-relaxed list-none">
+            <li className="pl-4 border-l border-white/10">
+              Upload the design on a plain or transparent background — busy photos
+              behind the art are harder to separate cleanly.
+            </li>
+            <li className="pl-4 border-l border-white/10">
+              High-contrast line work cuts out best. Very faint or low-resolution
+              scans can lose fine detail.
+            </li>
+            <li className="pl-4 border-l border-white/10">
+              PNG, JPG, and WEBP all work. You can add several designs at once and
+              arrange them together in the editor.
+            </li>
+            <li className="pl-4 border-l border-white/10">
+              Your file is processed in server memory only and is never stored.
+            </li>
+          </ul>
+        </div>
+      </section>
+
       {isProcessing && (
-        <ProcessingPopupAd
+        <ProcessingOverlay
           message={selected.length > 1
             ? `Removing backgrounds from ${selected.length} designs — this takes a few seconds...`
             : 'Removing background — this takes a few seconds...'}

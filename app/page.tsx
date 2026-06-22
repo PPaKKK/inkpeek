@@ -1,32 +1,76 @@
 import Link from 'next/link';
-import { Grid2x2 } from 'lucide-react';
+import {
+  Drill,
+  Droplets,
+  Eraser,
+  ScanLine,
+  Sparkles,
+  Contrast,
+  UserX,
+  Gift,
+  ShieldCheck,
+  Layers,
+  Activity,
+  Wallet,
+  ArrowRight,
+} from 'lucide-react';
+import { Faq } from '@/components/Faq';
+import { HeroMockup } from '@/components/HeroMockup';
+import {
+  STYLE_INDEX,
+  STYLE_VISUAL,
+  getBuiltStyleSlugs,
+} from '@/lib/tattoo-styles';
 
 export default function LandingPage() {
+  const styles = getBuiltStyleSlugs().map((slug) => ({
+    slug,
+    ...STYLE_INDEX[slug],
+    visual: STYLE_VISUAL[slug],
+  }));
+
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="hero-plus-dark min-h-screen flex flex-col">
       {/* Header */}
-      <header className="flex items-center justify-between px-6 py-5 border-b border-[#0d5a8a] bg-[#053c5e]">
-        <span className="text-lg font-extrabold tracking-tight text-[#f0f0f0]">
-          ink<span className="text-[#f19a3e]">PEEK</span>
-        </span>
+      <header className="flex items-center justify-between px-6 py-5">
         <Link
-          href="/upload"
-          className="text-xs text-[#7ab0c8] hover:text-[#f0f0f0] transition-colors"
+          href="/"
+          className="text-lg font-extrabold tracking-tight text-[#fafafa]"
         >
-          Start →
+          ink<span className="text-[#f19a3e]">PEEK</span>
         </Link>
+        <nav className="flex items-center gap-5 sm:gap-7 text-xs">
+          <Link
+            href="/about"
+            className="text-[#a1a1aa] hover:text-[#fafafa] transition-colors"
+          >
+            About
+          </Link>
+          <Link
+            href="/tattoo-styles"
+            className="text-[#a1a1aa] hover:text-[#fafafa] transition-colors"
+          >
+            Styles
+          </Link>
+          <Link
+            href="/upload"
+            className="font-bold text-[#fafafa] hover:text-[#f19a3e] transition-colors"
+          >
+            Start →
+          </Link>
+        </nav>
       </header>
 
       <main className="flex-1 flex flex-col">
         {/* Hero */}
         <section className="flex-1 flex flex-col items-center justify-center text-center px-6 py-24 relative overflow-hidden">
 
-          {/* Floating card — left (body) */}
-          <div className="absolute left-[6%] top-1/2 -translate-y-1/2 -rotate-6 hidden lg:block pointer-events-none select-none">
-            <div className="w-44 h-[215px] bg-[#064571] rounded-2xl shadow-lg overflow-hidden border border-[#0d5a8a]">
+          {/* Floating card — left (tattoo design) */}
+          <div className="absolute left-[6%] top-[60%] -translate-y-1/2 -rotate-6 hidden lg:block pointer-events-none select-none">
+            <div className="w-56 h-56 bg-white rounded-2xl shadow-lg overflow-hidden border border-[#e5e5e5]">
               <img
-                src="/body.png"
-                alt="Body example"
+                src="/float-left.png"
+                alt="Hannya mask tattoo design"
                 className="w-full h-full object-cover"
               />
             </div>
@@ -34,7 +78,7 @@ export default function LandingPage() {
 
           {/* Floating card — right (tattoo) */}
           <div className="absolute right-[6%] top-1/2 -translate-y-1/2 rotate-6 hidden lg:block pointer-events-none select-none">
-            <div className="w-44 h-[254px] bg-[#064571] rounded-2xl shadow-lg overflow-hidden border border-[#0d5a8a]">
+            <div className="w-44 h-[254px] bg-white rounded-2xl shadow-lg overflow-hidden border border-[#e5e5e5]">
               <img
                 src="/tatoo.avif"
                 alt="Tattoo example"
@@ -43,18 +87,28 @@ export default function LandingPage() {
             </div>
           </div>
 
+          {/* Floating card — bottom-right (butterfly sketch), tilted counterclockwise */}
+          <div className="absolute right-[7%] bottom-[6%] -rotate-12 hidden lg:block pointer-events-none select-none">
+            <div className="w-48 h-64 bg-white rounded-2xl shadow-lg overflow-hidden border border-[#e5e5e5]">
+              <img
+                src="/float-right.jpeg"
+                alt="Butterfly tattoo sketch"
+                className="w-full h-full object-cover"
+              />
+            </div>
+          </div>
+
           {/* Content */}
           <div className="max-w-2xl w-full flex flex-col items-center gap-6 relative z-10">
-            <h1 className="flex items-center justify-center gap-3 text-5xl sm:text-6xl text-[#f0f0f0] leading-tight">
-              <Grid2x2
-                size={48}
-                strokeWidth={2.5}
-                className="text-[#f19a3e] shrink-0"
-              />
+            <h1 className="flex items-center justify-center gap-3 text-5xl sm:text-6xl text-[#fafafa] leading-tight">
+              <span className="flex items-center gap-2 shrink-0 text-[#f19a3e]">
+                <Drill size={42} strokeWidth={2.5} />
+                <Droplets size={42} strokeWidth={2.5} />
+              </span>
               tattoo preview
             </h1>
 
-            <p className="text-sm text-[#7ab0c8] leading-relaxed max-w-sm text-center">
+            <p className="text-sm text-[#a1a1aa] leading-relaxed max-w-sm text-center">
               See exactly how your tattoo looks on your skin before committing.
               Upload, place, and preview — in seconds. No sign-up required.
             </p>
@@ -66,70 +120,328 @@ export default function LandingPage() {
               + Start
             </Link>
 
-            {/* Demo video — landscape box with background image, vertical video centered */}
-            <div className="relative mt-4 rounded-2xl overflow-hidden border-4 border-[#0d5a8a] w-full max-w-[600px] h-64 lg:h-[500px]">
-              <img
-                src="/hero-bg.jpeg"
-                alt=""
-                aria-hidden
-                className="absolute inset-0 w-full h-full object-cover"
-              />
-              <div className="relative h-full aspect-[1178/1612] mx-auto rounded-2xl overflow-hidden shadow-lg">
-                <video
-                  src="/demo.mp4"
-                  className="w-full h-full object-cover"
-                  autoPlay
-                  muted
-                  loop
-                  playsInline
+            {/* Hero visual — app-window mockup with a before/after slider */}
+            <HeroMockup />
+          </div>
+        </section>
+
+        {/* Trust strip */}
+        <section className="px-6 py-6">
+          <div className="max-w-4xl mx-auto flex flex-wrap items-center justify-center gap-3">
+            {[
+              { icon: UserX, label: 'No sign-up', color: '#f19a3e' },
+              { icon: Gift, label: 'Free to use', color: '#4ade80' },
+              { icon: ShieldCheck, label: 'Photos never stored', color: '#a78bfa' },
+              { icon: Layers, label: 'AI depth-aware preview', color: '#f472b6' },
+            ].map(({ icon: Icon, label, color }) => (
+              <div
+                key={label}
+                className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2"
+              >
+                <Icon
+                  size={18}
+                  strokeWidth={2.5}
+                  className="shrink-0"
+                  style={{
+                    color,
+                    filter: `drop-shadow(0 0 3px ${color})`,
+                  }}
                 />
+                <span className="text-sm font-bold text-[#fafafa]">{label}</span>
               </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Why preview first */}
+        <section className="px-6 py-28">
+          <div className="max-w-5xl mx-auto">
+            <h2 className="text-4xl sm:text-5xl text-[#fafafa] text-center mb-14">
+              Why preview first?
+            </h2>
+
+            <div className="flex flex-col gap-7 text-lg leading-relaxed text-[#a1a1aa]">
+              <p className="text-xl sm:text-2xl font-bold text-[#fafafa]">
+                Imagination and reality rarely match.
+              </p>
+
+              <p>
+                A tattoo stays with you for life. Picturing a design in your
+                head — &ldquo;this would look great right here&rdquo; — is very
+                different from how it actually sits on your skin. A drawing on
+                paper is flat, but your body is curved, catching light and
+                shadow, and the same design reads completely differently on a
+                forearm than on a wrist.
+              </p>
+
+              <p>
+                That gap is where regret comes from. Size, angle, and placement
+                are hard to judge until the design is actually on your body — and
+                once it&apos;s there, changing your mind is costly. Cover-ups and
+                laser removal take time, money, and more than a little pain,
+                usually across several sessions. Deciding carefully the first
+                time is by far the cheapest option.
+              </p>
+
+              <p>
+                Previewing first turns guesswork into a decision. You can settle
+                on style, size, and placement with confidence, filter out impulse
+                choices, and walk into your appointment able to show your artist
+                exactly what you mean.
+              </p>
+
+              <p>
+                <span className="font-bold text-[#fafafa]">inkPEEK</span>{' '}
+                is built for that moment right before the needle. Put your design
+                on
+                a photo of your own body and see how it really looks — before
+                it&apos;s permanent.
+              </p>
             </div>
           </div>
         </section>
 
         {/* How it works */}
-        <section className="border-t border-[#0d5a8a] px-6 py-20">
-          <div className="max-w-4xl mx-auto">
-            <p className="text-xs text-[#3d7a9a] uppercase tracking-[0.2em] mb-16 text-center">
-              How it works
-            </p>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-12 sm:gap-8">
+        <section className="px-6 py-28">
+          <div className="max-w-5xl mx-auto">
+            <div className="flex flex-col items-center gap-4 text-center mb-14">
+              <h2 className="text-4xl sm:text-5xl text-[#fafafa]">
+                How it works
+              </h2>
+              <p className="text-base sm:text-lg text-[#a1a1aa] leading-relaxed max-w-lg">
+                Not a flat sticker. inkPEEK reads the depth, light, and shadow of
+                your photo and wraps the design to your skin.
+              </p>
+            </div>
+            <div className="grid divide-x divide-y divide-white/10 border border-white/10 bg-[#232329] sm:grid-cols-2">
               {[
                 {
-                  n: '01',
-                  title: 'Upload your tattoo',
-                  desc: 'Drop any design — PNG, JPG, or WEBP. Background is removed automatically.',
+                  icon: Eraser,
+                  title: 'Background removal',
+                  desc: 'Your design is cut out automatically, leaving clean lines ready to place — no manual masking.',
                 },
                 {
-                  n: '02',
-                  title: 'Add a body photo',
-                  desc: 'Take a clear photo of the area where you want the tattoo placed.',
+                  icon: ScanLine,
+                  title: 'Depth estimation',
+                  desc: 'AI reads the contours of your body photo — where the skin curves and where light falls.',
                 },
                 {
-                  n: '03',
-                  title: 'Preview it live',
-                  desc: 'Move, scale, and rotate until it looks exactly right. Download anytime.',
+                  icon: Sparkles,
+                  title: 'Curve-aware compositing',
+                  desc: 'The design is wrapped to that shape and angle, so it looks inked into the skin, not pasted on top.',
                 },
-              ].map(({ n, title, desc }) => (
-                <div key={n} className="flex flex-col gap-4">
-                  <span className="text-5xl font-extrabold text-[#0a4a72] leading-none select-none">
-                    {n}
-                  </span>
-                  <div className="flex flex-col gap-2">
-                    <p className="text-sm font-bold text-[#f0f0f0]">{title}</p>
-                    <p className="text-xs text-[#7ab0c8] leading-relaxed">{desc}</p>
+                {
+                  icon: Contrast,
+                  title: 'Light & shadow blending',
+                  desc: "The design blends with your skin's natural highlights and shadows — like real ink reacting to light — so it sits in the skin, not just on its surface.",
+                },
+              ].map(({ icon: Icon, title, desc }) => (
+                <div key={title} className="flex flex-col gap-4 p-10 sm:p-12">
+                  <div className="flex items-start gap-3">
+                    <Icon
+                      size={28}
+                      strokeWidth={2.5}
+                      className="text-[#f19a3e] shrink-0"
+                    />
+                    <p className="text-lg font-bold text-[#fafafa]">{title}</p>
                   </div>
+                  <p className="text-sm text-[#a1a1aa] leading-relaxed">{desc}</p>
+                </div>
+              ))}
+            </div>
+            <p className="text-sm sm:text-base text-[#a1a1aa] leading-relaxed text-center max-w-2xl mx-auto mt-10">
+              Under the hood, inkPEEK combines depth estimation, background
+              removal, and luminance-based blending — which is why your design
+              looks engraved into your skin rather than stuck on top. Photos are
+              processed in memory and never stored.
+            </p>
+          </div>
+        </section>
+
+        {/* Example previews */}
+        <section className="px-6 py-28">
+          <div className="max-w-5xl mx-auto">
+            <div className="flex flex-col items-center gap-4 text-center mb-14">
+              <h2 className="text-4xl sm:text-5xl text-[#fafafa]">
+                See it on real skin
+              </h2>
+              <p className="text-base sm:text-lg text-[#a1a1aa] leading-relaxed max-w-lg">
+                Real previews made with inkPEEK — different body parts, different
+                styles.
+              </p>
+            </div>
+            <div className="flex justify-center gap-3 sm:gap-5 overflow-x-auto lg:overflow-visible pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              {[
+                {
+                  src: '/examples/ex-shoulder.jpg',
+                  label: 'Shoulder',
+                  tilt: 'lg:[transform:perspective(1100px)_rotateY(-22deg)_translateZ(-80px)_translateY(16px)]',
+                  hover: 'lg:hover:[transform:perspective(1100px)_rotateY(0deg)_translateZ(0px)_translateY(0px)_scale(1.05)]',
+                },
+                {
+                  src: '/examples/ex-forearm.jpg',
+                  label: 'Forearm',
+                  tilt: 'lg:[transform:perspective(1100px)_rotateY(-8deg)_translateZ(-14px)]',
+                  hover: 'lg:hover:[transform:perspective(1100px)_rotateY(0deg)_translateZ(0px)_translateY(-22px)_scale(1.05)]',
+                },
+                {
+                  src: '/examples/ex-thigh.jpg',
+                  label: 'Thigh',
+                  tilt: 'lg:[transform:perspective(1100px)_rotateY(8deg)_translateZ(-14px)]',
+                  hover: 'lg:hover:[transform:perspective(1100px)_rotateY(0deg)_translateZ(0px)_translateY(-22px)_scale(1.05)]',
+                },
+                {
+                  src: '/examples/ex-back.jpg',
+                  label: 'Back',
+                  tilt: 'lg:[transform:perspective(1100px)_rotateY(22deg)_translateZ(-80px)_translateY(16px)]',
+                  hover: 'lg:hover:[transform:perspective(1100px)_rotateY(0deg)_translateZ(0px)_translateY(0px)_scale(1.05)]',
+                },
+              ].map(({ src, label, tilt, hover }) => (
+                <div
+                  key={src}
+                  className={`group relative shrink-0 w-44 sm:w-52 lg:w-56 aspect-[3/4] overflow-hidden rounded-2xl [clip-path:inset(0px_round_1rem)] border border-white/10 bg-[#161619] shadow-xl transition-transform duration-500 ${tilt} ${hover}`}
+                >
+                  <img
+                    src={src}
+                    alt={`Tattoo preview on a ${label.toLowerCase()}`}
+                    className="h-full w-full object-cover"
+                  />
+                  <span className="absolute bottom-3 left-3 rounded-full bg-black/55 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white backdrop-blur-sm">
+                    {label}
+                  </span>
                 </div>
               ))}
             </div>
           </div>
         </section>
 
+        {/* Tattoo styles */}
+        <section id="styles" className="px-6 py-28">
+          <div className="max-w-5xl mx-auto">
+            <div className="flex flex-col items-center gap-4 text-center mb-14">
+              <h2 className="text-4xl sm:text-5xl text-[#fafafa]">
+                Tattoo styles
+              </h2>
+              <p className="text-base sm:text-lg text-[#a1a1aa] leading-relaxed max-w-lg">
+                Not sure what look you want? Explore the main styles, then
+                preview your favorite on your own skin.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {styles.map(({ slug, name, tagline, visual }) => {
+                const Icon = visual?.icon;
+                return (
+                  <Link
+                    key={slug}
+                    href={`/tattoo-styles/${slug}`}
+                    className="group flex flex-col rounded-2xl border border-white/10 bg-[#232329] p-5 transition-colors hover:border-white/25"
+                  >
+                    <div className="mb-2 flex items-center gap-2.5">
+                      {Icon && (
+                        <span
+                          className="flex h-9 w-9 items-center justify-center rounded-lg"
+                          style={{
+                            backgroundColor: visual.tint,
+                            color: visual.fg,
+                          }}
+                        >
+                          <Icon size={20} />
+                        </span>
+                      )}
+                      <h3 className="font-bold text-[#fafafa]">{name}</h3>
+                    </div>
+                    <p className="text-sm text-[#a1a1aa] leading-relaxed">
+                      {tagline}
+                    </p>
+                  </Link>
+                );
+              })}
+            </div>
+
+            <div className="mt-8 text-center">
+              <Link
+                href="/tattoo-styles"
+                className="inline-flex items-center gap-1 text-sm font-bold text-[#f19a3e] hover:text-[#f8b86e] transition-colors"
+              >
+                Browse all styles
+                <ArrowRight size={16} />
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        {/* Guides */}
+        <section className="px-6 py-28">
+          <div className="max-w-5xl mx-auto">
+            <div className="flex flex-col items-center gap-4 text-center mb-14">
+              <h2 className="text-4xl sm:text-5xl text-[#fafafa]">Tattoo guides</h2>
+              <p className="text-base sm:text-lg text-[#a1a1aa] leading-relaxed max-w-lg">
+                Honest, practical reads to help you prepare for a tattoo and care
+                for it for life.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {[
+                {
+                  href: '/guides/tattoo-aftercare',
+                  icon: Droplets,
+                  title: 'Aftercare',
+                  blurb: 'Heal a new tattoo through every stage.',
+                },
+                {
+                  href: '/guides/tattoo-pain',
+                  icon: Activity,
+                  title: 'Pain by body part',
+                  blurb: 'What hurts more, and how to prepare.',
+                },
+                {
+                  href: '/guides/tattoo-removal-coverup',
+                  icon: Eraser,
+                  title: 'Removal & cover-up',
+                  blurb: 'Your options if you change your mind.',
+                },
+                {
+                  href: '/guides/tattoo-cost',
+                  icon: Wallet,
+                  title: 'Cost',
+                  blurb: 'What actually sets the price.',
+                },
+              ].map(({ href, icon: Icon, title, blurb }) => (
+                <Link
+                  key={href}
+                  href={href}
+                  className="group flex flex-col rounded-2xl border border-white/10 bg-[#232329] p-5 transition-colors hover:border-white/25"
+                >
+                  <span className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-[#f19a3e]/15 text-[#f19a3e]">
+                    <Icon size={20} />
+                  </span>
+                  <h3 className="mb-1 font-bold text-[#fafafa]">{title}</h3>
+                  <p className="text-sm text-[#a1a1aa] leading-relaxed">{blurb}</p>
+                </Link>
+              ))}
+            </div>
+
+            <div className="mt-8 text-center">
+              <Link
+                href="/guides"
+                className="inline-flex items-center gap-1 text-sm font-bold text-[#f19a3e] hover:text-[#f8b86e] transition-colors"
+              >
+                Browse all guides
+                <ArrowRight size={16} />
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        {/* FAQ */}
+        <Faq />
+
         {/* Bottom CTA */}
-        <section className="border-t border-[#0d5a8a] px-6 py-20 text-center">
+        <section className="px-6 py-20 text-center">
           <div className="max-w-md mx-auto flex flex-col items-center gap-6">
-            <p className="text-2xl font-extrabold text-[#f0f0f0]">
+            <p className="text-2xl font-extrabold text-[#fafafa]">
               Ready to see it on your skin?
             </p>
             <Link
