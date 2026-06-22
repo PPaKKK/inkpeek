@@ -14,6 +14,9 @@ const MODEL_URL =
 const CATEGORY_BODY_SKIN = 2;
 const CATEGORY_FACE_SKIN = 3;
 
+// Cap segmentation resolution to bound mobile canvas memory.
+const MAX_SEG_DIM = 1024;
+
 /* eslint-disable @typescript-eslint/no-explicit-any */
 let segmenterPromise: Promise<any> | null = null;
 
@@ -66,7 +69,25 @@ export async function createSkinMask(source: Blob | HTMLImageElement): Promise<s
   const bitmap = await toBitmap(source);
 
   try {
-    const result = segmenter.segment(bitmap);
+    // Downscale large images before segmentation so the mask canvases stay
+    // small — bounds memory on mobile (the model is 256px internally anyway,
+    // and the mask is UV-sampled, so resolution beyond this is wasted).
+    const maxSide = Math.max(bitmap.width, bitmap.height);
+    let segInput: ImageBitmap | HTMLCanvasElement = bitmap;
+    if (maxSide > MAX_SEG_DIM) {
+      const s = MAX_SEG_DIM / maxSide;
+      const sw = Math.max(1, Math.round(bitmap.width * s));
+      const sh = Math.max(1, Math.round(bitmap.height * s));
+      const sc = document.createElement('canvas');
+      sc.width = sw;
+      sc.height = sh;
+      const sctx = sc.getContext('2d');
+      if (!sctx) throw new Error('Could not get canvas context');
+      sctx.drawImage(bitmap, 0, 0, sw, sh);
+      segInput = sc;
+    }
+
+    const result = segmenter.segment(segInput);
     const categoryMask = result.categoryMask;
     const w: number = categoryMask.width;
     const h: number = categoryMask.height;

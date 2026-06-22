@@ -44,6 +44,9 @@ async function loadModel() {
         const model = await tf.AutoModel.from_pretrained(MODEL_ID, {
           device: backend,
           dtype: backend === 'webgpu' ? 'fp16' : 'fp32',
+          // Only surface Error+ from onnxruntime (silences the benign
+          // "node assigned to CPU" WebGPU warnings).
+          session_options: { logSeverityLevel: 3 },
         });
         const processor = await tf.AutoProcessor.from_pretrained(MODEL_ID);
         return { model, processor, backend };

@@ -1,5 +1,11 @@
 const DIRECT_UPLOAD_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 
+// Cap the longest edge so huge phone photos (12MP+) don't blow up mobile
+// memory during client-side processing (skin mask canvases, editor textures,
+// background removal). Depth/skin maps are sampled by UV, so downscaling them
+// does not affect output quality.
+const MAX_DIMENSION = 2048;
+
 function loadImageFromFile(file: File): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const objectUrl = URL.createObjectURL(file);
@@ -18,32 +24,38 @@ function loadImageFromFile(file: File): Promise<HTMLImageElement> {
   });
 }
 
-async function convertImageToPng(file: File): Promise<File> {
-  const image = await loadImageFromFile(file);
-  const canvas = document.createElement('canvas');
-  canvas.width = image.naturalWidth || image.width;
-  canvas.height = image.naturalHeight || image.height;
-
-  const ctx = canvas.getContext('2d');
-  if (!ctx) throw new Error('Could not prepare the image for upload.');
-
-  ctx.drawImage(image, 0, 0);
-
-  const blob = await new Promise<Blob | null>((resolve) => {
-    canvas.toBlob(resolve, 'image/png');
-  });
-
-  if (!blob) throw new Error('Could not convert the selected image.');
-
-  const baseName = file.name.replace(/\.[^.]+$/, '') || 'upload';
-  return new File([blob], `${baseName}.png`, { type: 'image/png' });
-}
-
 export async function normalizeImageFile(file: File): Promise<File> {
-  if (DIRECT_UPLOAD_TYPES.has(file.type)) return file;
   if (!file.type || !file.type.startsWith('image/')) {
     throw new Error('Please choose an image file.');
   }
 
-  return convertImageToPng(file);
+  const image = await loadImageFromFile(file);
+  const srcW = image.naturalWidth || image.width;
+  const srcH = image.naturalHeight || image.height;
+  const scale = Math.min(1, MAX_DIMENSION / Math.max(srcW, srcH));
+
+  // Already a browser-friendly format and within the size limit → use as-is.
+  if (DIRECT_UPLOAD_TYPES.has(file.type) && scale === 1) return file;
+
+  const w = Math.max(1, Math.round(srcW * scale));
+  const h = Math.max(1, Math.round(srcH * scale));
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Could not prepare the image for upload.');
+  ctx.drawImage(image, 0, 0, w, h);
+
+  // JPEG (no alpha) stays JPEG for a small payload; everything else → PNG to
+  // preserve transparency (e.g. tattoo cutouts).
+  const outType = file.type === 'image/jpeg' ? 'image/jpeg' : 'image/png';
+  const blob = await new Promise<Blob | null>((resolve) => {
+    canvas.toBlob(resolve, outType, outType === 'image/jpeg' ? 0.9 : undefined);
+  });
+  if (!blob) throw new Error('Could not process the selected image.');
+
+  const ext = outType === 'image/jpeg' ? 'jpg' : 'png';
+  const baseName = file.name.replace(/\.[^.]+$/, '') || 'upload';
+  return new File([blob], `${baseName}.${ext}`, { type: outType });
 }
