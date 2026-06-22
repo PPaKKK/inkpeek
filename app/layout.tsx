@@ -28,6 +28,9 @@ export const metadata: Metadata = {
     description: 'Preview tattoos on your body in seconds. No sign-up required.',
     type: 'website',
   },
+  verification: {
+    google: 'G3OIjrHNuT5V7gfPVxDqjpyKBCh5_XJyi-M7r-LAJL4',
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
