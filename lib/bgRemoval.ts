@@ -12,6 +12,9 @@
 
 const MODEL_ID = 'briaai/RMBG-1.4';
 
+// Cap inference resolution to bound mobile memory (the cutout is a layer).
+const MAX_INFER_DIM = 1024;
+
 type Backend = 'webgpu' | 'wasm';
 
 // transformers.js types are loaded lazily; keep these loose to avoid importing
@@ -43,7 +46,10 @@ async function loadModel() {
       const tryLoad = async (backend: Backend) => {
         const model = await tf.AutoModel.from_pretrained(MODEL_ID, {
           device: backend,
-          dtype: backend === 'webgpu' ? 'fp16' : 'fp32',
+          // q8 (~44MB) instead of fp16/fp32 (88/176MB) — small enough to load
+          // on memory-constrained mobile browsers (iOS Safari). Quality is
+          // virtually identical for high-contrast line-art tattoo cutouts.
+          dtype: 'q8',
           // Only surface Error+ from onnxruntime (silences the benign
           // "node assigned to CPU" WebGPU warnings).
           session_options: { logSeverityLevel: 3 },
@@ -93,7 +99,17 @@ export async function removeBackground(file: Blob): Promise<string> {
 
   const url = URL.createObjectURL(file);
   try {
-    const image = await tf.RawImage.fromURL(url);
+    // Cap inference resolution to bound memory (canvas + GPU buffers) on
+    // mobile. The cutout becomes a tattoo layer, so ~1024px is plenty.
+    const full = await tf.RawImage.fromURL(url);
+    const maxSide = Math.max(full.width, full.height);
+    const image =
+      maxSide > MAX_INFER_DIM
+        ? await full.resize(
+            Math.round((full.width * MAX_INFER_DIM) / maxSide),
+            Math.round((full.height * MAX_INFER_DIM) / maxSide),
+          )
+        : full;
 
     const { pixel_values } = await processor(image);
     const { output } = await model({ input: pixel_values });
