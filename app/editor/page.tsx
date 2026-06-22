@@ -7,8 +7,8 @@ import { ThreeCanvas } from '@/components/three/ThreeCanvas';
 import { Header } from '@/components/Header';
 import { BlendIfSlider } from '@/components/BlendIfSlider';
 import { useEditorStore } from '@/store/editorStore';
-import { getWorkerUrl } from '@/lib/workerUrl';
 import { normalizeImageFile } from '@/lib/imageUpload';
+import { removeBackground, preloadBgRemoval } from '@/lib/bgRemoval';
 import { computeAutoBlendIf } from '@/lib/blendIf';
 
 export default function EditorPage() {
@@ -41,6 +41,11 @@ export default function EditorPage() {
     if (!bodyImageUrl) router.replace('/');
   }, [bodyImageUrl, router]);
 
+  // Warm up the background-removal model for the editor's "Add Tattoo".
+  useEffect(() => {
+    preloadBgRemoval();
+  }, []);
+
   useEffect(() => {
     const update = () => {
       const el = canvasContainerRef.current;
@@ -70,25 +75,22 @@ export default function EditorPage() {
     setAddError(null);
     setProcessingCount((n) => n + imageFiles.length);
 
-    const workerUrl = getWorkerUrl();
-    imageFiles.forEach((file) => {
-      normalizeImageFile(file)
-        .then((normalizedFile) => {
-          const formData = new FormData();
-          formData.append('image', normalizedFile);
-          return fetch(`${workerUrl}/process/tattoo-direct`, { method: 'POST', body: formData });
-        })
-        .then(async (res) => {
-          const data = await res.json() as { cutout_b64?: string; detail?: string };
-          if (!res.ok || !data.cutout_b64) throw new Error(data.detail ?? 'Upload failed');
-          addLayer(`data:image/png;base64,${data.cutout_b64}`);
-        })
-        .catch((err: unknown) => {
+    // Background removal runs in the browser; the shared model session
+    // processes one image at a time.
+    void (async () => {
+      for (const file of imageFiles) {
+        try {
+          const normalizedFile = await normalizeImageFile(file);
+          const cutout = await removeBackground(normalizedFile);
+          addLayer(cutout);
+        } catch (err) {
           const msg = err instanceof Error ? err.message : String(err);
-          setAddError(msg === 'Failed to fetch' ? 'Failed to fetch — is the worker running?' : msg);
-        })
-        .finally(() => { setProcessingCount((n) => n - 1); });
-    });
+          setAddError(`Background removal failed: ${msg}`);
+        } finally {
+          setProcessingCount((n) => n - 1);
+        }
+      }
+    })();
   }, [addLayer]);
 
   const handleDownload = useCallback(() => {
