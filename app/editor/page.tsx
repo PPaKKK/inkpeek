@@ -20,6 +20,7 @@ export default function EditorPage() {
   const [addError, setAddError] = useState<string | null>(null);
   const [isAutoApplying, setIsAutoApplying] = useState(false);
   const [autoApplyError, setAutoApplyError] = useState<string | null>(null);
+  const [blendCollapsed, setBlendCollapsed] = useState(false);
 
   const bodyImageUrl = useEditorStore((s) => s.bodyImageUrl);
   const skinMaskUrl = useEditorStore((s) => s.skinMaskUrl);
@@ -206,20 +207,33 @@ export default function EditorPage() {
           <p className="text-xs font-bold uppercase tracking-wider text-[#fafafa]">Blend</p>
           <p className="text-[10px] uppercase tracking-wider text-[#71717a]">Underlying Layer</p>
         </div>
-        <button
-          type="button"
-          onClick={() => toggleRealismMode(selectedLayer.id)}
-          className={`rounded-md px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider transition-colors ${
-            selectedLayer.isRealismMode
-              ? 'bg-[#f19a3e] text-[#053c5e] hover:bg-[#e8882a]'
-              : 'bg-[#232329] text-[#a1a1aa] hover:text-[#fafafa]'
-          }`}
-        >
-          {selectedLayer.isRealismMode ? 'On' : 'Off'}
-        </button>
+        <div className="flex items-center gap-2">
+          {selectedLayer.isRealismMode && (
+            <button
+              type="button"
+              onClick={() => setBlendCollapsed((v) => !v)}
+              className="rounded-md p-1.5 text-[#a1a1aa] hover:text-[#fafafa] transition-colors"
+              aria-label={blendCollapsed ? 'Show blend slider' : 'Hide blend slider'}
+              aria-expanded={!blendCollapsed}
+            >
+              {blendCollapsed ? <ChevronDown size={16} /> : <ChevronUp size={16} />}
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => { if (!selectedLayer.isRealismMode) setBlendCollapsed(false); toggleRealismMode(selectedLayer.id); }}
+            className={`rounded-md px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider transition-colors ${
+              selectedLayer.isRealismMode
+                ? 'bg-[#f19a3e] text-[#053c5e] hover:bg-[#e8882a]'
+                : 'bg-[#232329] text-[#a1a1aa] hover:text-[#fafafa]'
+            }`}
+          >
+            {selectedLayer.isRealismMode ? 'On' : 'Off'}
+          </button>
+        </div>
       </div>
 
-      {selectedLayer.isRealismMode && (
+      {selectedLayer.isRealismMode && !blendCollapsed && (
         <>
           <button
             type="button"
