@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Upload, ChevronRight, ChevronLeft } from 'lucide-react';
 import { ProcessingOverlay } from '@/components/ProcessingOverlay';
@@ -9,6 +9,7 @@ import { useEditorStore } from '@/store/editorStore';
 import { loadTattooUrls } from '@/lib/session';
 import { getWorkerUrl } from '@/lib/workerUrl';
 import { normalizeImageFile } from '@/lib/imageUpload';
+import { createSkinMask, preloadSkinMask } from '@/lib/skinMask';
 
 export default function BodyUploadPage() {
   const router = useRouter();
@@ -21,6 +22,11 @@ export default function BodyUploadPage() {
 
   const setBodyData = useEditorStore((s) => s.setBodyData);
   const addLayer = useEditorStore((s) => s.addLayer);
+
+  // Warm up the skin-mask model so the first generate is fast.
+  useEffect(() => {
+    preloadSkinMask();
+  }, []);
 
   const handleFile = useCallback(async (file: File) => {
     if (file.type && !file.type.startsWith('image/')) return;
@@ -58,21 +64,21 @@ export default function BodyUploadPage() {
       formData.append('image', bodyFile);
 
       const workerUrl = getWorkerUrl();
-      const res = await fetch(`${workerUrl}/process/body-direct`, { method: 'POST', body: formData });
+      // Depth still comes from the worker; the skin mask is generated in the
+      // browser (MediaPipe) in parallel — no server round-trip for it.
+      const [res, skinMask] = await Promise.all([
+        fetch(`${workerUrl}/process/body-direct`, { method: 'POST', body: formData }),
+        createSkinMask(bodyFile),
+      ]);
       if (!res.ok) {
         const body = await res.json().catch(() => null) as { detail?: string } | null;
         throw new Error(body?.detail ?? `Processing failed (${res.status})`);
       }
 
-      const raw = await res.json() as { depth_map_b64: string; skin_mask_b64: string; width: number; height: number };
-      const data = {
-        depth_map: `data:image/png;base64,${raw.depth_map_b64}`,
-        skin_mask: `data:image/png;base64,${raw.skin_mask_b64}`,
-        width: raw.width,
-        height: raw.height,
-      };
+      const raw = await res.json() as { depth_map_b64: string; width: number; height: number };
+      const depthMap = `data:image/png;base64,${raw.depth_map_b64}`;
 
-      setBodyData(bodyUrl, data.depth_map, data.skin_mask, data.width, data.height);
+      setBodyData(bodyUrl, depthMap, skinMask, raw.width, raw.height);
 
       // Pre-load tattoos into layers from session
       const tattooUrls = loadTattooUrls();
