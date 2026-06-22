@@ -315,7 +315,7 @@ export default async function TattooStylePage({
               Start your preview
               <ArrowRight size={18} />
             </Link>
-            <p className="mt-4 text-sm text-[#a1a1aa]">Free · No sign-up · Photos never stored</p>
+            <p className="mt-4 text-sm text-[#a1a1aa]">Free · No sign-up · No photos saved</p>
           </section>
         </div>
       </main>

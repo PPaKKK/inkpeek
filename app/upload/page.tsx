@@ -276,7 +276,7 @@ export default function TattooUploadPage() {
               arrange them together in the editor.
             </li>
             <li className="pl-4 border-l border-white/10">
-              Your design is processed entirely in your browser — it is never uploaded to a server or stored.
+              Your design is sent securely for background removal and isn&apos;t stored — see our Privacy Policy for details.
             </li>
           </ul>
         </div>

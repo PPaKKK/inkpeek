@@ -204,7 +204,7 @@ export default function BodyUploadPage() {
               the spot — give the most natural blend.
             </li>
             <li className="pl-4 border-l border-white/10">
-              Your photo is analyzed in memory for depth and is never stored.
+              Your photo&apos;s skin shape is analyzed in your browser; depth is processed by our AI service and isn&apos;t stored — see our Privacy Policy.
             </li>
           </ul>
         </div>

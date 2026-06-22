@@ -139,8 +139,8 @@ export default function ContactPage() {
                 <Link href="/privacy" className="text-[#f19a3e] hover:underline">
                   Privacy Policy
                 </Link>{' '}
-                — how your uploaded photos are handled (processed in memory, never
-                stored).
+                — how your uploaded photos are handled (processed by our AI service, not stored
+                by inkPEEK).
               </li>
               <li className="pl-4 border-l border-white/10">
                 <Link href="/terms" className="text-[#f19a3e] hover:underline">

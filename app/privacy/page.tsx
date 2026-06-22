@@ -93,30 +93,33 @@ export default function PrivacyPolicyPage() {
             </p>
             <ul className="flex flex-col gap-2 list-none">
               <li className="pl-4 border-l border-[#f19a3e]">
-                Your uploaded images are sent to our processing server (hosted on Google Cloud Run)
-                over an encrypted HTTPS connection.
+                To remove a tattoo design&apos;s background and to read the depth of a body photo,
+                your image is sent over an encrypted HTTPS connection to our serverless functions,
+                which forward it to{' '}
+                <strong className="text-[#fafafa]">Replicate</strong>, a third-party AI processing
+                provider, to be processed.
               </li>
               <li className="pl-4 border-l border-[#f19a3e]">
-                Images are processed <strong className="text-[#fafafa]">entirely in memory</strong>.
-                They are{' '}
+                The skin-shape analysis of your body photo runs{' '}
+                <strong className="text-[#fafafa]">entirely in your browser</strong> and is never
+                uploaded anywhere.
+              </li>
+              <li className="pl-4 border-l border-[#f19a3e]">
+                <strong className="text-[#fafafa]">inkPEEK does not store your images.</strong> Our
+                serverless functions hold them only in memory for the duration of a single request —
+                we never write them to any database or persistent storage we control.
+              </li>
+              <li className="pl-4 border-l border-[#f19a3e]">
+                On Replicate, the prediction&apos;s input and output are{' '}
+                <strong className="text-[#fafafa]">automatically deleted after about one hour</strong>{' '}
+                (per Replicate&apos;s data-retention policy).
+              </li>
+              <li className="pl-4 border-l border-[#f19a3e]">
+                The result (a background-removed PNG or depth map) is returned to your browser and
+                kept only in your{' '}
+                <strong className="text-[#fafafa]">browser session</strong>, then{' '}
                 <strong className="text-[#fafafa]">
-                  never written to any database, file, or persistent storage
-                </strong>{' '}
-                that we control.
-              </li>
-              <li className="pl-4 border-l border-[#f19a3e]">
-                The lifetime of your image on our server is the duration of a single HTTP request —
-                typically a few seconds.
-              </li>
-              <li className="pl-4 border-l border-[#f19a3e]">
-                After processing, the result (a background-removed PNG or depth map) is returned
-                directly to your browser.
-              </li>
-              <li className="pl-4 border-l border-[#f19a3e]">
-                Processing results are stored only in your browser&apos;s{' '}
-                <strong className="text-[#fafafa]">session storage</strong> and are{' '}
-                <strong className="text-[#fafafa]">
-                  automatically deleted when you close the browser tab
+                  automatically cleared when you close the tab
                 </strong>
                 .
               </li>
@@ -124,7 +127,8 @@ export default function PrivacyPolicyPage() {
                 <strong className="text-[#fafafa]">
                   No human at inkPEEK reviews your uploads.
                 </strong>{' '}
-                We do not view, share, sell, or retain your images after processing completes.
+                We share your images only with Replicate, and only to perform the processing you
+                requested — we do not sell them or use them for any other purpose.
               </li>
             </ul>
           </section>
@@ -149,8 +153,10 @@ export default function PrivacyPolicyPage() {
                 </a>
               </li>
               <li className="pl-4 border-l border-white/10">
-                <strong className="text-[#fafafa]">Vercel Analytics &amp; Speed Insights</strong> —
-                Aggregated, privacy-friendly usage and performance metrics.{' '}
+                <strong className="text-[#fafafa]">Vercel</strong> — Hosts our website and the
+                serverless functions that pass your image to the processing provider. Also provides
+                aggregated, privacy-friendly Analytics &amp; Speed Insights. Images are handled in
+                memory only and are not stored by us.{' '}
                 <a
                   href="https://vercel.com/legal/privacy-policy"
                   target="_blank"
@@ -161,16 +167,17 @@ export default function PrivacyPolicyPage() {
                 </a>
               </li>
               <li className="pl-4 border-l border-white/10">
-                <strong className="text-[#fafafa]">Google Cloud Run</strong> — Hosts our
-                image-processing server. Our service on Cloud Run is stateless: no image data is
-                written to Google Cloud&apos;s disk or database.{' '}
+                <strong className="text-[#fafafa]">Replicate</strong> — AI processing for background
+                removal and depth estimation. Your uploaded tattoo designs and body photos are sent
+                to Replicate to be processed; per Replicate&apos;s policy, prediction inputs and
+                outputs are automatically deleted about one hour after processing.{' '}
                 <a
-                  href="https://cloud.google.com/terms/cloud-privacy-notice"
+                  href="https://replicate.com/privacy"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-[#f19a3e] hover:underline"
                 >
-                  Google Cloud Privacy Notice
+                  Replicate Privacy Policy
                 </a>
               </li>
             </ul>
@@ -233,8 +240,9 @@ export default function PrivacyPolicyPage() {
             </p>
             <ul className="flex flex-col gap-2 list-none">
               <li className="pl-4 border-l border-white/10">
-                When handled by our infrastructure and service providers (Vercel, Google)
-                strictly to operate the service.
+                When handled by our infrastructure and service providers (Vercel, Replicate, Google)
+                strictly to operate the service — for example, sending your image to Replicate to
+                process it.
               </li>
               <li className="pl-4 border-l border-white/10">
                 When required to comply with applicable laws, regulations, or valid legal requests.
@@ -247,8 +255,10 @@ export default function PrivacyPolicyPage() {
             <h2 className="text-xl font-bold text-[#fafafa] mb-3">7. Data Retention</h2>
             <ul className="flex flex-col gap-2 list-none">
               <li className="pl-4 border-l border-white/10">
-                <strong className="text-[#fafafa]">Uploaded images:</strong> Not retained. Released
-                from server memory immediately after the processing request completes.
+                <strong className="text-[#fafafa]">Uploaded images:</strong> Not stored by inkPEEK —
+                held in memory only for the duration of the request. They are sent to Replicate for
+                processing, where the prediction input and output are automatically deleted about an
+                hour later.
               </li>
               <li className="pl-4 border-l border-white/10">
                 <strong className="text-[#fafafa]">Processed results:</strong> Stored only in your
@@ -439,7 +449,7 @@ export default function PrivacyPolicyPage() {
             </h2>
             <p>
               inkPEEK is operated from the Republic of Korea, and our service providers (Vercel,
-              Google) operate globally. By using our service, you understand that your data
+              Replicate, Google) operate globally. By using our service, you understand that your data
               may be processed in the Republic of Korea, the United States, the European Union, and
               other countries where our service providers operate. Where required, our providers rely
               on lawful transfer mechanisms such as Standard Contractual Clauses.
@@ -450,10 +460,10 @@ export default function PrivacyPolicyPage() {
           <section>
             <h2 className="text-xl font-bold text-[#fafafa] mb-3">14. Security</h2>
             <p>
-              We use HTTPS for all data in transit between your browser and our servers. Because
-              uploaded images are processed in memory and discarded immediately, the attack surface
-              for image data is minimal. No method of transmission or storage is 100% secure,
-              however, and we cannot guarantee absolute security.
+              We use HTTPS for all data in transit. inkPEEK does not store your images — they are
+              handled in memory and forwarded to Replicate for processing, where prediction data is
+              automatically deleted about an hour later. No method of transmission or storage is
+              100% secure, however, and we cannot guarantee absolute security.
             </p>
           </section>
 

@@ -426,7 +426,7 @@ export default function EditorPage() {
           </li>
           <li className="pl-4 border-l border-white/10">
             Download a PNG anytime. Your photos and designs stay in your browser
-            session and are never stored on our servers.
+            session and aren&apos;t stored by inkPEEK.
           </li>
         </ul>
       </section>

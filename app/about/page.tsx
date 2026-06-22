@@ -328,7 +328,7 @@ export default function AboutPage() {
               blending — so your design looks engraved into the skin, not pasted on top.
             </p>
             <p className="mt-3 text-sm text-[#a1a1aa]">
-              Your photos are processed in server memory only and are never stored. See our{' '}
+              Your photos are processed by our AI service and aren&apos;t stored by inkPEEK. See our{' '}
               <Link href="/privacy" className="text-[#f19a3e] hover:underline">
                 Privacy Policy
               </Link>{' '}
@@ -376,7 +376,7 @@ export default function AboutPage() {
               Start your preview
               <ArrowRight size={18} />
             </Link>
-            <p className="mt-4 text-sm text-[#a1a1aa]">Free · No sign-up · Photos never stored</p>
+            <p className="mt-4 text-sm text-[#a1a1aa]">Free · No sign-up · No photos saved</p>
           </section>
         </div>
       </main>

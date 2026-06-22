@@ -131,7 +131,7 @@ export default function LandingPage() {
             {[
               { icon: UserX, label: 'No sign-up', color: '#f19a3e' },
               { icon: Gift, label: 'Free to use', color: '#4ade80' },
-              { icon: ShieldCheck, label: 'Photos never stored', color: '#a78bfa' },
+              { icon: ShieldCheck, label: 'No photos saved', color: '#a78bfa' },
               { icon: Layers, label: 'AI depth-aware preview', color: '#f472b6' },
             ].map(({ icon: Icon, label, color }) => (
               <div
@@ -252,8 +252,8 @@ export default function LandingPage() {
             <p className="text-sm sm:text-base text-[#a1a1aa] leading-relaxed text-center max-w-2xl mx-auto mt-10">
               Under the hood, inkPEEK combines depth estimation, background
               removal, and luminance-based blending — which is why your design
-              looks engraved into your skin rather than stuck on top. Photos are
-              processed in memory and never stored.
+              looks engraved into your skin rather than stuck on top. Your photos
+              are processed securely and aren&apos;t stored by inkPEEK.
             </p>
           </div>
         </section>
