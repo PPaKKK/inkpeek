@@ -9,7 +9,7 @@ export const runtime = 'nodejs';
 export const maxDuration = 60; // allow for occasional Replicate cold start
 
 const MODEL =
-  'lucataco/remove-bg:95fcc2a26d3899cd6c2691c900465aaeff466285a65c14638cc5f36f34befaf1' as const;
+  '851-labs/background-remover:a029dff38972b5fda4ec5d75d7d1cd25aeff621d2cf4946a41055d7db66b80bc' as const;
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 async function resolveOutputUrl(output: any): Promise<string | null> {
