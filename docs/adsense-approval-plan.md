@@ -38,7 +38,7 @@
 
 ## 3. 데이터 흐름 분석 (Privacy Policy 작성의 핵심 근거)
 
-### 서버 측 (Railway worker, FastAPI)
+### 서버 측 (Google Cloud Run worker, FastAPI)
 - 위치: [inkpeek-worker/app/routers/process.py](../inkpeek-worker/app/routers/process.py)
 - 동작: 이미지를 메모리에서만 처리하고 base64로 즉시 반환
 - **DB 저장 없음, 디스크 저장 없음**
@@ -62,7 +62,7 @@
 | Google AdSense | 광고 표시 | 쿠키 사용, 광고 개인화 |
 | Vercel Analytics | 사용 통계 | [@vercel/analytics/next](../app/layout.tsx) |
 | Vercel Speed Insights | 성능 측정 | [@vercel/speed-insights/next](../app/layout.tsx) |
-| Railway | 이미지 처리 서버 호스팅 | Stateless, 데이터 보관 안 함 |
+| Google Cloud Run | 이미지 처리 서버 호스팅 | Stateless, 데이터 보관 안 함 |
 
 ---
 
@@ -77,7 +77,7 @@
 1. **Introduction** — 서비스 소개, Data Controller 명시
 2. **Information We Collect** — 업로드 이미지(민감성 인지), 자동 수집(IP=PII 가능성), 쿠키
 3. **How We Handle Your Images** ⭐ — 메모리 처리, 영구 저장 없음, "no human reviews"
-4. **Third-Party Services** — AdSense, Vercel Analytics/Speed Insights, Railway (stateless로 표현)
+4. **Third-Party Services** — AdSense, Vercel Analytics/Speed Insights, Google Cloud Run (stateless로 표현)
 5. **Cookies and Advertising** — DART 쿠키, EEA/UK/CH CMP 동의, opt-out 링크
 6. **Data Sharing** — 판매/공유 안 함, 예외 사항
 7. **Data Retention** — 이미지: 즉시 해제 / 분석: 제3자 정책
@@ -319,7 +319,7 @@ We do not require account creation and we do not ask you to provide identifiers 
 
 This is the most important section. Please read carefully:
 
-- Your uploaded images are sent to our processing server (hosted on Railway) over an encrypted HTTPS connection.
+- Your uploaded images are sent to our processing server (hosted on Google Cloud Run) over an encrypted HTTPS connection.
 - Images are processed **entirely in memory**. They are **never written to any database, file, or persistent storage** that we control.
 - The lifetime of your image on our server is the duration of a single HTTP request — typically a few seconds.
 - After processing, the result (a background-removed PNG or depth map) is returned directly to your browser.
@@ -332,7 +332,7 @@ We use the following third-party services. Each has its own privacy policy:
 
 - **Google AdSense** — Displays advertisements. Uses cookies, including the DART cookie. [Google Privacy Policy](https://policies.google.com/privacy)
 - **Vercel Analytics & Speed Insights** — Aggregated, privacy-friendly usage and performance metrics. [Vercel Privacy Policy](https://vercel.com/legal/privacy-policy)
-- **Railway** — Hosts our image-processing server. Our service on Railway is stateless: no image data is written to Railway's disk or database. [Railway Privacy Policy](https://railway.app/legal/privacy)
+- **Google Cloud Run** — Hosts our image-processing server. Our service on Cloud Run is stateless: no image data is written to Google Cloud's disk or database. [Google Cloud Privacy Notice](https://cloud.google.com/terms/cloud-privacy-notice)
 
 ### 5. Cookies and Advertising
 
@@ -348,7 +348,7 @@ inkPEEK uses cookies and similar technologies primarily through Google AdSense:
 
 We do not sell, trade, or rent your personal information to third parties. The only times your data is processed outside our direct control are:
 
-- When handled by our infrastructure and service providers (Vercel, Railway, Google) strictly to operate the service.
+- When handled by our infrastructure and service providers (Vercel, Google) strictly to operate the service.
 - When required to comply with applicable laws, regulations, or valid legal requests.
 
 ### 7. Data Retention
@@ -406,7 +406,7 @@ inkPEEK is not intended for children under the age of 13 (or the equivalent mini
 
 ### 13. International Data Transfers
 
-inkPEEK is operated from the Republic of Korea, and our service providers (Vercel, Google, Railway) operate globally. By using our service, you understand that your data may be processed in the Republic of Korea, the United States, the European Union, and other countries where our service providers operate. Where required, our providers rely on lawful transfer mechanisms such as Standard Contractual Clauses.
+inkPEEK is operated from the Republic of Korea, and our service providers (Vercel, Google) operate globally. By using our service, you understand that your data may be processed in the Republic of Korea, the United States, the European Union, and other countries where our service providers operate. Where required, our providers rely on lawful transfer mechanisms such as Standard Contractual Clauses.
 
 ### 14. Security
 

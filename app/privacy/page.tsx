@@ -93,8 +93,8 @@ export default function PrivacyPolicyPage() {
             </p>
             <ul className="flex flex-col gap-2 list-none">
               <li className="pl-4 border-l border-[#f19a3e]">
-                Your uploaded images are sent to our processing server (hosted on Railway) over an
-                encrypted HTTPS connection.
+                Your uploaded images are sent to our processing server (hosted on Google Cloud Run)
+                over an encrypted HTTPS connection.
               </li>
               <li className="pl-4 border-l border-[#f19a3e]">
                 Images are processed <strong className="text-[#fafafa]">entirely in memory</strong>.
@@ -161,16 +161,16 @@ export default function PrivacyPolicyPage() {
                 </a>
               </li>
               <li className="pl-4 border-l border-white/10">
-                <strong className="text-[#fafafa]">Railway</strong> — Hosts our image-processing
-                server. Our service on Railway is stateless: no image data is written to Railway&apos;s
-                disk or database.{' '}
+                <strong className="text-[#fafafa]">Google Cloud Run</strong> — Hosts our
+                image-processing server. Our service on Cloud Run is stateless: no image data is
+                written to Google Cloud&apos;s disk or database.{' '}
                 <a
-                  href="https://railway.app/legal/privacy"
+                  href="https://cloud.google.com/terms/cloud-privacy-notice"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-[#f19a3e] hover:underline"
                 >
-                  Railway Privacy Policy
+                  Google Cloud Privacy Notice
                 </a>
               </li>
             </ul>
@@ -233,7 +233,7 @@ export default function PrivacyPolicyPage() {
             </p>
             <ul className="flex flex-col gap-2 list-none">
               <li className="pl-4 border-l border-white/10">
-                When handled by our infrastructure and service providers (Vercel, Railway, Google)
+                When handled by our infrastructure and service providers (Vercel, Google)
                 strictly to operate the service.
               </li>
               <li className="pl-4 border-l border-white/10">
@@ -439,7 +439,7 @@ export default function PrivacyPolicyPage() {
             </h2>
             <p>
               inkPEEK is operated from the Republic of Korea, and our service providers (Vercel,
-              Google, Railway) operate globally. By using our service, you understand that your data
+              Google) operate globally. By using our service, you understand that your data
               may be processed in the Republic of Korea, the United States, the European Union, and
               other countries where our service providers operate. Where required, our providers rely
               on lawful transfer mechanisms such as Standard Contractual Clauses.

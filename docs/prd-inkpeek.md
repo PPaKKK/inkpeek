@@ -38,7 +38,7 @@
 | 백엔드 | Python FastAPI (타투2 워커 재활용) |
 | Depth 추정 | Depth Anything V2 (로컬 모델, local_files_only=True) |
 | Skin Mask | MediaPipe Multi-class Selfie Segmenter (로컬 .tflite) |
-| 배포 | Next.js → Vercel / Python 워커 → Railway 또는 Fly.io |
+| 배포 | Next.js → Vercel / Python 워커 → Google Cloud Run |
 | 수익화 | Google AdSense |
 
 ---
@@ -217,7 +217,7 @@ inkpeek/
 
 ```bash
 # Vercel (Next.js)
-WORKER_URL=https://your-worker.railway.app   # Python 워커 주소
+NEXT_PUBLIC_WORKER_URL=https://your-worker.run.app   # Python 워커 (Cloud Run) 주소
 
 # Python 워커
 # 없음 — DB 없이 순수 처리만
@@ -274,7 +274,7 @@ WORKER_URL=https://your-worker.railway.app   # Python 워커 주소
 
 ### Phase 6 — 검증 및 배포 (Day 4)
 23. 로컬 end-to-end 테스트 (타투 업로드 → 바디 업로드 → 에디터 동작 → 다운로드)
-24. Python 워커 Railway/Fly.io 배포
+24. Python 워커 Google Cloud Run 배포
 25. Next.js Vercel 배포 + 환경 변수 설정
 26. 실 기기 모바일 터치 테스트
 27. AdSense publisher ID 교체 (`ca-pub-XXXXXXXXXXXXXXXX` → 실제 ID)
