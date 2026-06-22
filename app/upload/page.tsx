@@ -1,12 +1,12 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Upload, X, ChevronRight, ChevronLeft, ImageIcon } from 'lucide-react';
 import { ProcessingOverlay } from '@/components/ProcessingOverlay';
 import { Header } from '@/components/Header';
 import { saveTattooUrls } from '@/lib/session';
-import { getWorkerUrl } from '@/lib/workerUrl';
+import { removeBackground, preloadBgRemoval } from '@/lib/bgRemoval';
 import { normalizeImageFile } from '@/lib/imageUpload';
 
 type SelectedItem = { file: File; previewUrl: string };
@@ -20,6 +20,12 @@ export default function TattooUploadPage() {
   const [isDragging, setIsDragging] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Warm up the background-removal model (download + GPU init) as soon as the
+  // user lands here, so the first real run is fast.
+  useEffect(() => {
+    preloadBgRemoval();
+  }, []);
 
   const addFiles = useCallback(async (files: FileList | null) => {
     if (!files) return;
@@ -57,34 +63,20 @@ export default function TattooUploadPage() {
     if (selected.length === 0 || isProcessing) return;
     setIsProcessing(true);
     setError(null);
-    const workerUrl = getWorkerUrl();
 
     try {
-      const results = await Promise.all(
-        selected.map(async ({ file }) => {
-          const formData = new FormData();
-          formData.append('image', file);
-          const res = await fetch(`${workerUrl}/process/tattoo-direct`, { method: 'POST', body: formData });
-          const rawText = await res.text();
-          let data: { cutout_b64?: string; detail?: string } = {};
-          try {
-            data = rawText ? (JSON.parse(rawText) as { cutout_b64?: string; detail?: string }) : {};
-          } catch {
-            throw new Error(`Worker returned a non-JSON response (${res.status}): ${rawText.slice(0, 180) || 'empty body'}`);
-          }
-          if (!res.ok || !data.cutout_b64) throw new Error(data.detail ?? `Upload failed (${res.status})`);
-          return `data:image/png;base64,${data.cutout_b64}`;
-        }),
-      );
+      // Background removal runs entirely in the browser (RMBG-1.4 via WebGPU,
+      // WASM fallback). The shared model session processes one image at a time.
+      const results: string[] = [];
+      for (const { file } of selected) {
+        results.push(await removeBackground(file));
+      }
 
       setCutouts(results);
       setPhase('review');
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
-      const detailedMessage = msg === 'Failed to fetch'
-        ? `Failed to fetch from ${workerUrl}. The worker may be down, blocked by CORS, or returning a 5xx error.`
-        : msg;
-      setError(detailedMessage);
+      setError(`Background removal failed: ${msg}`);
     } finally {
       setIsProcessing(false);
     }
@@ -284,7 +276,7 @@ export default function TattooUploadPage() {
               arrange them together in the editor.
             </li>
             <li className="pl-4 border-l border-white/10">
-              Your file is processed in server memory only and is never stored.
+              Your design is processed entirely in your browser — it is never uploaded to a server or stored.
             </li>
           </ul>
         </div>
