@@ -7,7 +7,7 @@ import { ProcessingOverlay } from '@/components/ProcessingOverlay';
 import { Header } from '@/components/Header';
 import { useEditorStore } from '@/store/editorStore';
 import { loadTattooUrls } from '@/lib/session';
-import { normalizeImageFile } from '@/lib/imageUpload';
+import { normalizeImageFile, toUploadJpeg } from '@/lib/imageUpload';
 import { createSkinMask, preloadSkinMask } from '@/lib/skinMask';
 
 async function getImageDimensions(file: Blob): Promise<{ width: number; height: number }> {
@@ -66,11 +66,13 @@ export default function BodyUploadPage() {
     setError(null);
 
     try {
-      const formData = new FormData();
-      formData.append('image', bodyFile);
-
       // Depth runs serverless (Vercel Function → Replicate); the skin mask and
       // image dimensions are computed in the browser. No self-run worker.
+      // The image is compressed before upload to stay under Vercel's request
+      // size limit (4.5 MB).
+      const formData = new FormData();
+      formData.append('image', await toUploadJpeg(bodyFile));
+
       const [depthRes, skinMask, dims] = await Promise.all([
         fetch('/api/depth', { method: 'POST', body: formData }),
         createSkinMask(bodyFile),

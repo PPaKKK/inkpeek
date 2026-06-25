@@ -15,6 +15,44 @@ function maxDimension(): number {
   return isMobile ? 1280 : 2048;
 }
 
+/**
+ * Compress an image to a small JPEG for sending to our serverless API routes.
+ * Vercel Functions reject request bodies over ~4.5 MB (HTTP 413), and a raw
+ * PNG photo can easily exceed that — so we always downscale + JPEG-encode
+ * before upload. The AI models resize internally, so this doesn't affect
+ * output quality. Transparent areas are flattened onto white (JPEG has no
+ * alpha); background removal re-removes it anyway.
+ */
+export async function toUploadJpeg(
+  file: Blob,
+  maxDim = 1536,
+  quality = 0.85,
+): Promise<Blob> {
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
+  const w = Math.max(1, Math.round(bitmap.width * scale));
+  const h = Math.max(1, Math.round(bitmap.height * scale));
+
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) {
+    bitmap.close();
+    throw new Error('Could not prepare the image for upload.');
+  }
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, w, h);
+  ctx.drawImage(bitmap, 0, 0, w, h);
+  bitmap.close();
+
+  const blob = await new Promise<Blob | null>((resolve) => {
+    canvas.toBlob(resolve, 'image/jpeg', quality);
+  });
+  if (!blob) throw new Error('Could not prepare the image for upload.');
+  return blob;
+}
+
 function loadImageFromFile(file: File): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const objectUrl = URL.createObjectURL(file);
