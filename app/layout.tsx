@@ -3,6 +3,7 @@ import { JetBrains_Mono } from 'next/font/google';
 import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import { Footer } from '@/components/Footer';
+import { AdSense } from '@/components/AdSense';
 import { SITE_URL } from '@/lib/site';
 import './globals.css';
 
@@ -39,6 +40,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-full flex flex-col bg-[#f4f4f5] text-[#1a1a1a]">
         {children}
         <Footer />
+        <AdSense />
         <Analytics />
         <SpeedInsights />
       </body>
