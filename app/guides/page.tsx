@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { LogoMark } from '@/components/Logo';
 import { ChevronLeft, ArrowRight, Droplets, Activity, Eraser, Wallet } from 'lucide-react';
 
 export const metadata: Metadata = {
@@ -45,7 +46,7 @@ export default function GuidesPage() {
       {/* Header */}
       <header className="flex items-center justify-between px-6 py-4">
         <Link href="/" className="text-xl font-bold tracking-tight text-[#fafafa]">
-          ink<span className="text-[#f19a3e]">PEEK</span>
+          <LogoMark />ink<span className="text-[#f19a3e]">PEEK</span>
         </Link>
         <Link
           href="/"

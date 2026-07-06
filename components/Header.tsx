@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { LogoMark } from '@/components/Logo';
 
 type Step = 1 | 2 | 3;
 
@@ -31,7 +32,7 @@ export function Header({ step, right, dark = false }: HeaderProps) {
         href="/"
         className={`text-lg font-extrabold tracking-tight ${logoText}`}
       >
-        ink<span className="text-[#f19a3e]">PEEK</span>
+        <LogoMark />ink<span className="text-[#f19a3e]">PEEK</span>
       </Link>
 
       {step && (

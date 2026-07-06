@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { LogoMark } from '@/components/Logo';
 import { usePathname } from 'next/navigation';
 
 const HIDE_ON_PREFIXES = ['/body', '/editor'];
@@ -30,7 +31,7 @@ export function Footer() {
       <div className="max-w-5xl mx-auto px-6 py-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
         <div className="flex flex-col gap-1">
           <span className={`text-sm font-extrabold tracking-tight ${logoText}`}>
-            ink<span className="text-[#f19a3e]">PEEK</span>
+            <LogoMark />ink<span className="text-[#f19a3e]">PEEK</span>
           </span>
           <p className={`text-xs ${mutedText}`}>Try before you ink.</p>
         </div>

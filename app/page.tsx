@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { LogoMark } from '@/components/Logo';
 import {
   Drill,
   Droplets,
@@ -37,7 +38,7 @@ export default function LandingPage() {
           href="/"
           className="text-lg font-extrabold tracking-tight text-[#fafafa]"
         >
-          ink<span className="text-[#f19a3e]">PEEK</span>
+          <LogoMark />ink<span className="text-[#f19a3e]">PEEK</span>
         </Link>
         <nav className="flex items-center gap-5 sm:gap-7 text-xs">
           <Link
