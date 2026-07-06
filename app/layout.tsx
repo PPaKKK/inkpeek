@@ -32,6 +32,9 @@ export const metadata: Metadata = {
   verification: {
     google: 'G3OIjrHNuT5V7gfPVxDqjpyKBCh5_XJyi-M7r-LAJL4',
   },
+  other: {
+    'google-adsense-account': 'ca-pub-6214034802157285',
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
