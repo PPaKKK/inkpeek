@@ -81,7 +81,7 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
           scaleX: 1,
           scaleY: 1,
           rotation: 0,
-          opacity: 1,
+          opacity: 0.8,
           isRealismMode: false,
           shadowFadeStart: 0,
           shadowFadeEnd: 0,

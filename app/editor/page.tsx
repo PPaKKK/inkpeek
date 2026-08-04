@@ -114,6 +114,8 @@ export default function EditorPage() {
         sy = (img.naturalHeight - sh) / 2;
       }
       ctx.drawImage(img, sx, sy, sw, sh, 0, 0, canvasWidth, canvasHeight);
+      // Mirrors the preview, where the WebGL canvas sits over the body photo
+      // with CSS mixBlendMode: 'multiply'.
       ctx.globalCompositeOperation = 'multiply';
       ctx.drawImage(canvasEl, 0, 0, canvasWidth, canvasHeight);
 
@@ -254,10 +256,6 @@ export default function EditorPage() {
             highlightFadeEnd={selectedLayer.highlightFadeEnd}
             onChange={(a, b, c, d) => setBlendIf(selectedLayer.id, a, b, c, d)}
           />
-          <div className="flex justify-between px-1 text-[10px] uppercase tracking-wider text-[#71717a]">
-            <span>0</span>
-            <span>255</span>
-          </div>
         </>
       )}
     </div>

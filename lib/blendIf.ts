@@ -212,7 +212,15 @@ export async function computeAutoBlendIf({
 
   if (luminances.length < 24) return null;
 
-  const c = clamp(Math.round(percentile(luminances, 80)), 150, 220);
-  const d = Math.min(255, c + 30);
+  // Anchor the fade to this photo's own luminance distribution instead of
+  // absolute thresholds: only the genuinely brightest skin under the tattoo
+  // (top ~10%) fades, regardless of overall exposure or skin tone.
+  let c = Math.round(percentile(luminances, 90));
+  let d = Math.round(percentile(luminances, 99));
+  if (d - c < 20) d = c + 20; // keep the ramp soft, never a hard cut
+  if (d > 255) {
+    d = 255;
+    c = Math.min(c, 235);
+  }
   return { a: 0, b: 0, c, d };
 }
