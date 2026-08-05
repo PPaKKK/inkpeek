@@ -6,6 +6,13 @@ import { ChevronLeft } from 'lucide-react';
 export const metadata: Metadata = {
   title: 'Privacy Policy — inkPEEK',
   description: 'Privacy Policy for inkPEEK. Learn how we handle your data.',
+  alternates: { canonical: '/privacy' },
+  openGraph: {
+    title: 'Privacy Policy — inkPEEK',
+    description: 'Privacy Policy for inkPEEK. Learn how we handle your data.',
+    url: '/privacy',
+    type: 'website',
+  },
 };
 
 export default function PrivacyPolicyPage() {

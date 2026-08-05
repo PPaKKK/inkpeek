@@ -17,6 +17,14 @@ export const metadata: Metadata = {
   title: 'About — inkPEEK',
   description:
     'How inkPEEK works, why previewing a tattoo before you commit matters, and a guide to tattoo styles, placement, and photo tips for a regret-free decision.',
+  alternates: { canonical: '/about' },
+  openGraph: {
+    title: 'About — inkPEEK',
+    description:
+      'How inkPEEK works, why previewing a tattoo before you commit matters, and photo tips for a regret-free decision.',
+    url: '/about',
+    type: 'website',
+  },
 };
 
 // Hub anchor navigation (animalface style: content stays expanded, nav jumps to section)

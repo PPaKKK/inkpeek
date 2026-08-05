@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { LogoMark } from '@/components/Logo';
+import { JsonLd, articleJsonLd, faqJsonLd } from '@/components/JsonLd';
+import { RevealGroup } from '@/components/Reveal';
 import {
   ChevronLeft,
   ChevronRight,
@@ -16,6 +18,14 @@ export const metadata: Metadata = {
   title: 'Tattoo Removal & Cover-up: Your Options Explained — inkPEEK',
   description:
     'An honest guide to fixing a tattoo you regret — how laser removal and cover-ups work, what each can and can’t do, and how to choose between them.',
+  alternates: { canonical: '/guides/tattoo-removal-coverup' },
+  openGraph: {
+    title: 'Tattoo Removal & Cover-up: Your Options Explained — inkPEEK',
+    description:
+      'How laser removal and cover-ups work, what each can and can’t do, and how to choose between them.',
+    url: '/guides/tattoo-removal-coverup',
+    type: 'article',
+  },
 };
 
 const SECTIONS = [
@@ -120,6 +130,17 @@ const CHOOSE = [
 export default function TattooRemovalCoverupPage() {
   return (
     <div className="hero-plus-dark min-h-screen flex flex-col">
+      <JsonLd
+        data={articleJsonLd({
+          path: '/guides/tattoo-removal-coverup',
+          headline: 'Tattoo Removal & Cover-up: Your Options Explained',
+          description:
+            'An honest guide to fixing a tattoo you regret — how laser removal and cover-ups work, what each can and can’t do, and how to choose between them.',
+          datePublished: '2026-06-22',
+          dateModified: '2026-08-05',
+        })}
+      />
+      <JsonLd data={faqJsonLd(FAQ)} />
       {/* Header */}
       <header className="flex items-center justify-between px-6 py-4">
         <Link href="/" className="text-xl font-bold tracking-tight text-[#fafafa]">
@@ -173,7 +194,7 @@ export default function TattooRemovalCoverupPage() {
           ))}
         </nav>
 
-        <div className="flex flex-col gap-10 text-[#a1a1aa] leading-relaxed">
+        <RevealGroup className="flex flex-col gap-10 text-[#a1a1aa] leading-relaxed">
           {/* 1. Options */}
           <section id="options" className={SECTION_BOX}>
             <h2 className="text-2xl font-bold text-[#fafafa] mb-4">Your three options</h2>
@@ -344,7 +365,7 @@ export default function TattooRemovalCoverupPage() {
               </Link>
             </div>
           </section>
-        </div>
+        </RevealGroup>
       </main>
     </div>
   );

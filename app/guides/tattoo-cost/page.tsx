@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { LogoMark } from '@/components/Logo';
+import { JsonLd, articleJsonLd, faqJsonLd } from '@/components/JsonLd';
+import { RevealGroup } from '@/components/Reveal';
 import {
   ChevronLeft,
   ChevronRight,
@@ -20,6 +22,14 @@ export const metadata: Metadata = {
   title: 'How Much Does a Tattoo Cost? What Actually Sets the Price — inkPEEK',
   description:
     'A tattoo cost guide that explains what really determines the price — size, detail, color, placement, and how artists charge — plus how to get an accurate quote.',
+  alternates: { canonical: '/guides/tattoo-cost' },
+  openGraph: {
+    title: 'How Much Does a Tattoo Cost? What Actually Sets the Price — inkPEEK',
+    description:
+      'What really determines the price — size, detail, color, placement, and how artists charge — plus how to get an accurate quote.',
+    url: '/guides/tattoo-cost',
+    type: 'article',
+  },
 };
 
 const SECTIONS = [
@@ -133,6 +143,17 @@ const FAQ = [
 export default function TattooCostPage() {
   return (
     <div className="hero-plus-dark min-h-screen flex flex-col">
+      <JsonLd
+        data={articleJsonLd({
+          path: '/guides/tattoo-cost',
+          headline: 'How Much Does a Tattoo Cost? What Actually Sets the Price',
+          description:
+            'A tattoo cost guide that explains what really determines the price — size, detail, color, placement, and how artists charge — plus how to get an accurate quote.',
+          datePublished: '2026-06-22',
+          dateModified: '2026-08-05',
+        })}
+      />
+      <JsonLd data={faqJsonLd(FAQ)} />
       {/* Header */}
       <header className="flex items-center justify-between px-6 py-4">
         <Link href="/" className="text-xl font-bold tracking-tight text-[#fafafa]">
@@ -185,7 +206,7 @@ export default function TattooCostPage() {
           ))}
         </nav>
 
-        <div className="flex flex-col gap-10 text-[#a1a1aa] leading-relaxed">
+        <RevealGroup className="flex flex-col gap-10 text-[#a1a1aa] leading-relaxed">
           {/* 1. Factors */}
           <section id="factors" className={SECTION_BOX}>
             <h2 className="text-2xl font-bold text-[#fafafa] mb-4">
@@ -358,7 +379,7 @@ export default function TattooCostPage() {
               </Link>
             </div>
           </section>
-        </div>
+        </RevealGroup>
       </main>
     </div>
   );

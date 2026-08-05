@@ -16,18 +16,24 @@ const jetbrainsMono = JetBrains_Mono({
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  maximumScale: 1,
 };
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: 'inkPEEK — Try Before You Ink',
   description: 'See how your tattoo looks on your body before getting inked. Upload your design and a photo to preview realistic tattoo placement.',
-  keywords: ['tattoo preview', 'tattoo simulator', 'try tattoo', 'tattoo placement', 'virtual tattoo'],
+  robots: { index: true, follow: true },
   openGraph: {
     title: 'inkPEEK — Try Before You Ink',
     description: 'Preview tattoos on your body in seconds. No sign-up required.',
+    url: '/',
+    siteName: 'inkPEEK',
     type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'inkPEEK — Try Before You Ink',
+    description: 'Preview tattoos on your body in seconds. No sign-up required.',
   },
   verification: {
     google: 'G3OIjrHNuT5V7gfPVxDqjpyKBCh5_XJyi-M7r-LAJL4',

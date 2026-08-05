@@ -6,6 +6,13 @@ import { ChevronLeft } from 'lucide-react';
 export const metadata: Metadata = {
   title: 'Terms of Service — inkPEEK',
   description: 'Terms of Service for inkPEEK. Learn the rules and guidelines for using our service.',
+  alternates: { canonical: '/terms' },
+  openGraph: {
+    title: 'Terms of Service — inkPEEK',
+    description: 'Terms of Service for inkPEEK. Learn the rules and guidelines for using our service.',
+    url: '/terms',
+    type: 'website',
+  },
 };
 
 export default function TermsOfServicePage() {

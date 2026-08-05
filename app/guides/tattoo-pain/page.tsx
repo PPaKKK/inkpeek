@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { LogoMark } from '@/components/Logo';
+import { JsonLd, articleJsonLd, faqJsonLd } from '@/components/JsonLd';
+import { RevealGroup } from '@/components/Reveal';
 import {
   ChevronLeft,
   ChevronRight,
@@ -17,6 +19,14 @@ export const metadata: Metadata = {
   title: 'Tattoo Pain Chart: How Much Does a Tattoo Hurt by Body Part — inkPEEK',
   description:
     'A tattoo pain guide by body part — what makes some spots hurt more, a relative pain chart from least to most painful, and tips to make your session easier.',
+  alternates: { canonical: '/guides/tattoo-pain' },
+  openGraph: {
+    title: 'Tattoo Pain Chart: How Much Does a Tattoo Hurt by Body Part — inkPEEK',
+    description:
+      'What makes some spots hurt more, a relative pain chart from least to most painful, and tips to make your session easier.',
+    url: '/guides/tattoo-pain',
+    type: 'article',
+  },
 };
 
 const SECTIONS = [
@@ -161,6 +171,17 @@ const FAQ = [
 export default function TattooPainPage() {
   return (
     <div className="hero-plus-dark min-h-screen flex flex-col">
+      <JsonLd
+        data={articleJsonLd({
+          path: '/guides/tattoo-pain',
+          headline: 'Tattoo Pain Chart: How Much Does a Tattoo Hurt by Body Part',
+          description:
+            'A tattoo pain guide by body part — what makes some spots hurt more, a relative pain chart from least to most painful, and tips to make your session easier.',
+          datePublished: '2026-06-22',
+          dateModified: '2026-08-05',
+        })}
+      />
+      <JsonLd data={faqJsonLd(FAQ)} />
       {/* Header */}
       <header className="flex items-center justify-between px-6 py-4">
         <Link href="/" className="text-xl font-bold tracking-tight text-[#fafafa]">
@@ -214,7 +235,7 @@ export default function TattooPainPage() {
           ))}
         </nav>
 
-        <div className="flex flex-col gap-10 text-[#a1a1aa] leading-relaxed">
+        <RevealGroup className="flex flex-col gap-10 text-[#a1a1aa] leading-relaxed">
           {/* 1. Factors */}
           <section id="factors" className={SECTION_BOX}>
             <h2 className="text-2xl font-bold text-[#fafafa] mb-4">
@@ -380,7 +401,7 @@ export default function TattooPainPage() {
               </Link>
             </div>
           </section>
-        </div>
+        </RevealGroup>
       </main>
     </div>
   );

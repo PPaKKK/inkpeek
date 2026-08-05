@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { LogoMark } from '@/components/Logo';
+import { JsonLd, articleJsonLd, faqJsonLd } from '@/components/JsonLd';
+import { RevealGroup } from '@/components/Reveal';
 import {
   ChevronLeft,
   ChevronRight,
@@ -16,6 +18,14 @@ export const metadata: Metadata = {
   title: 'Tattoo Aftercare: How to Heal a New Tattoo — inkPEEK',
   description:
     'A step-by-step tattoo aftercare guide — how to clean, moisturize, and protect a new tattoo through every healing stage, plus the warning signs of infection.',
+  alternates: { canonical: '/guides/tattoo-aftercare' },
+  openGraph: {
+    title: 'Tattoo Aftercare: How to Heal a New Tattoo — inkPEEK',
+    description:
+      'How to clean, moisturize, and protect a new tattoo through every healing stage, plus the warning signs of infection.',
+    url: '/guides/tattoo-aftercare',
+    type: 'article',
+  },
 };
 
 const SECTIONS = [
@@ -110,6 +120,17 @@ const FAQ = [
 export default function TattooAftercarePage() {
   return (
     <div className="hero-plus-dark min-h-screen flex flex-col">
+      <JsonLd
+        data={articleJsonLd({
+          path: '/guides/tattoo-aftercare',
+          headline: 'Tattoo Aftercare: How to Heal a New Tattoo',
+          description:
+            'A step-by-step tattoo aftercare guide — how to clean, moisturize, and protect a new tattoo through every healing stage, plus the warning signs of infection.',
+          datePublished: '2026-06-22',
+          dateModified: '2026-08-05',
+        })}
+      />
+      <JsonLd data={faqJsonLd(FAQ)} />
       {/* Header */}
       <header className="flex items-center justify-between px-6 py-4">
         <Link href="/" className="text-xl font-bold tracking-tight text-[#fafafa]">
@@ -164,7 +185,7 @@ export default function TattooAftercarePage() {
           ))}
         </nav>
 
-        <div className="flex flex-col gap-10 text-[#a1a1aa] leading-relaxed">
+        <RevealGroup className="flex flex-col gap-10 text-[#a1a1aa] leading-relaxed">
           {/* 1. First 24-48 hours */}
           <section id="first-48" className={SECTION_BOX}>
             <h2 className="text-2xl font-bold text-[#fafafa] mb-4">
@@ -286,13 +307,13 @@ export default function TattooAftercarePage() {
           {/* 5. Timeline */}
           <section id="timeline" className={SECTION_BOX}>
             <h2 className="text-2xl font-bold text-[#fafafa] mb-4">Healing timeline</h2>
-            <div className="overflow-hidden rounded-xl border border-white/10">
+            <div className="overflow-x-auto rounded-xl border border-white/10">
               <table className="w-full text-left text-sm">
                 <thead>
                   <tr className="bg-[#232329] text-[#fafafa]">
                     <th className="px-4 py-3 font-semibold">Stage</th>
                     <th className="px-4 py-3 font-semibold">What&apos;s happening</th>
-                    <th className="hidden px-4 py-3 font-semibold sm:table-cell">Key</th>
+                    <th className="px-4 py-3 font-semibold">Key</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -308,13 +329,8 @@ export default function TattooAftercarePage() {
                         />
                         {row.when}
                       </td>
-                      <td className="px-4 py-3">
-                        {row.state}
-                        <span className="mt-1 block text-xs text-[#71717a] sm:hidden">
-                          {row.key}
-                        </span>
-                      </td>
-                      <td className="hidden px-4 py-3 sm:table-cell">{row.key}</td>
+                      <td className="px-4 py-3">{row.state}</td>
+                      <td className="px-4 py-3">{row.key}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -380,7 +396,7 @@ export default function TattooAftercarePage() {
               </Link>
             </div>
           </section>
-        </div>
+        </RevealGroup>
       </main>
     </div>
   );

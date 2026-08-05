@@ -22,6 +22,7 @@ import {
   getStyleDetail,
   getBuiltStyleSlugs,
 } from '@/lib/tattoo-styles';
+import { RevealGroup } from '@/components/Reveal';
 
 type Params = { slug: string };
 
@@ -40,6 +41,13 @@ export async function generateMetadata({
   return {
     title: `${style.name} tattoos — style guide | inkPEEK`,
     description: style.tagline,
+    alternates: { canonical: `/tattoo-styles/${slug}` },
+    openGraph: {
+      title: `${style.name} tattoos — style guide | inkPEEK`,
+      description: style.tagline,
+      url: `/tattoo-styles/${slug}`,
+      type: 'article',
+    },
   };
 }
 
@@ -121,7 +129,7 @@ export default async function TattooStylePage({
           <p className="mt-2 text-base text-[#a1a1aa]">{style.tagline}</p>
         </div>
 
-        <div className="flex flex-col gap-6">
+        <RevealGroup className="flex flex-col gap-6">
           {/* At a glance — visual gauges */}
           <section className={BOX}>
             <SectionHead icon={Gauge} tint="#fff3e6" fg="#f19a3e">
@@ -318,7 +326,7 @@ export default async function TattooStylePage({
             </Link>
             <p className="mt-4 text-sm text-[#a1a1aa]">Free · No sign-up · No photos saved</p>
           </section>
-        </div>
+        </RevealGroup>
       </main>
     </div>
   );

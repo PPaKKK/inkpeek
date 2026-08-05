@@ -18,7 +18,8 @@ export function Footer() {
   const isDark =
     DARK_PAGES.includes(pathname) ||
     pathname.startsWith('/tattoo-styles') ||
-    pathname.startsWith('/guides');
+    pathname.startsWith('/guides') ||
+    pathname.startsWith('/preview');
   const footerClass = isDark
     ? 'hero-plus-dark'
     : 'border-t border-[#e5e5e5] bg-white';
@@ -37,6 +38,9 @@ export function Footer() {
         </div>
 
         <nav aria-label="Footer" className={`flex flex-wrap items-center gap-x-6 gap-y-2 text-xs ${mutedText}`}>
+          <Link href="/preview" className={`${linkHover} transition-colors`}>
+            Preview
+          </Link>
           <Link href="/about" className={`${linkHover} transition-colors`}>
             About
           </Link>

@@ -7,6 +7,14 @@ export const metadata: Metadata = {
   title: 'Contact — inkPEEK',
   description:
     'Get in touch with the inkPEEK team. Questions, feedback, bug reports, privacy requests, or partnership inquiries — we read every message.',
+  alternates: { canonical: '/contact' },
+  openGraph: {
+    title: 'Contact — inkPEEK',
+    description:
+      'Get in touch with the inkPEEK team. Questions, feedback, bug reports, privacy requests, or partnership inquiries.',
+    url: '/contact',
+    type: 'website',
+  },
 };
 
 const REASONS = [

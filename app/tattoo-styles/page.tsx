@@ -3,11 +3,20 @@ import Link from 'next/link';
 import { LogoMark } from '@/components/Logo';
 import { ChevronLeft, ArrowRight } from 'lucide-react';
 import { STYLE_INDEX, STYLE_VISUAL, getBuiltStyleSlugs } from '@/lib/tattoo-styles';
+import { Reveal, RevealGroup } from '@/components/Reveal';
 
 export const metadata: Metadata = {
   title: 'Tattoo Styles — A Visual Guide to 9 Popular Styles | inkPEEK',
   description:
     'Explore the main tattoo styles — fine-line, blackwork, traditional, Japanese, geometric, and more. Compare their look, motifs, and best placements, then preview your favorite on your own body.',
+  alternates: { canonical: '/tattoo-styles' },
+  openGraph: {
+    title: 'Tattoo Styles — A Visual Guide to 9 Popular Styles | inkPEEK',
+    description:
+      'Explore the main tattoo styles and compare their look, motifs, and best placements — then preview your favorite on your own body.',
+    url: '/tattoo-styles',
+    type: 'website',
+  },
 };
 
 export default function TattooStylesIndexPage() {
@@ -50,7 +59,11 @@ export default function TattooStylesIndexPage() {
         </div>
 
         {/* Style grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <RevealGroup
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
+          childClassName="grid"
+          stagger={80}
+        >
           {styles.map(({ slug, name, tagline, visual }) => {
             const Icon = visual?.icon;
             return (
@@ -81,9 +94,10 @@ export default function TattooStylesIndexPage() {
               </Link>
             );
           })}
-        </div>
+        </RevealGroup>
 
         {/* CTA */}
+        <Reveal>
         <section className="mt-12 rounded-2xl border border-white/10 bg-[#202025] p-8 text-center">
           <h2 className="mb-2 text-xl font-bold text-[#fafafa]">
             Found a style you like?
@@ -103,6 +117,7 @@ export default function TattooStylesIndexPage() {
             Free · No sign-up · No photos saved
           </p>
         </section>
+        </Reveal>
       </main>
     </div>
   );

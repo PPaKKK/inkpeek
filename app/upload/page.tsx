@@ -5,12 +5,66 @@ import { useRouter } from 'next/navigation';
 import { Upload, X, ChevronRight, ChevronLeft, ImageIcon } from 'lucide-react';
 import { ProcessingOverlay } from '@/components/ProcessingOverlay';
 import { Header } from '@/components/Header';
+import { Reveal } from '@/components/Reveal';
 import { saveTattooUrls } from '@/lib/session';
 import { removeBackground, preloadBgRemoval } from '@/lib/bgRemoval';
 import { normalizeImageFile } from '@/lib/imageUpload';
 
 type SelectedItem = { file: File; previewUrl: string };
 type Phase = 'select' | 'review';
+
+// SSR text content below the tool — how it works + tool FAQ. Keeping the
+// answers in plain strings lets the FAQPage JSON-LD reuse them 1:1.
+const HOW_IT_WORKS = [
+  {
+    step: '1',
+    title: 'Upload your tattoo design',
+    body: 'Drop in one or more design images (PNG, JPG, WEBP). The background is removed automatically in your browser, leaving a clean cutout ready to place.',
+  },
+  {
+    step: '2',
+    title: 'Add a photo of your body',
+    body: 'Take or upload a photo of the spot you’re considering — forearm, shoulder, back, thigh, anywhere. Clear focus and even lighting give the most realistic result.',
+  },
+  {
+    step: '3',
+    title: 'Place, resize, and judge',
+    body: 'Position the design in the editor. inkPEEK reads the depth of your photo and wraps the design to your skin’s curve and lighting — so you can judge size, angle, and placement as if it were real ink.',
+  },
+];
+
+const TOOL_FAQ = [
+  {
+    q: 'Do I need a transparent PNG of my design?',
+    a: 'No. Upload any image — a photo of a flash sheet, a sketch, a screenshot — and the background is removed automatically. High-contrast line work on a plain background cuts out best.',
+  },
+  {
+    q: 'Can I preview more than one design at once?',
+    a: 'Yes. Add several designs and arrange them together in the editor — useful for sketching a sleeve or comparing two candidates side by side.',
+  },
+  {
+    q: 'How accurate is the size in the preview?',
+    a: 'The design is scaled relative to your body in the photo, so proportions are true to the frame. For a real-world check, measure the area and compare it against the design’s width in the preview.',
+  },
+  {
+    q: 'Are my images uploaded or stored anywhere?',
+    a: 'Design background removal runs entirely in your browser. Body photos are processed in memory for a single request and never written to storage — nothing is kept after your session ends.',
+  },
+  {
+    q: 'Does it work on a phone?',
+    a: 'Yes — inkPEEK runs in the browser with nothing to install. On a phone you can take the photo and preview in one sitting.',
+  },
+];
+
+const TOOL_FAQ_JSONLD = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: TOOL_FAQ.map(({ q, a }) => ({
+    '@type': 'Question',
+    name: q,
+    acceptedAnswer: { '@type': 'Answer', text: a },
+  })),
+};
 
 export default function TattooUploadPage() {
   const router = useRouter();
@@ -252,9 +306,44 @@ export default function TattooUploadPage() {
         )}
       </main>
 
+      {/* SSR content — how the tool works */}
+      <section className="w-full max-w-2xl mx-auto px-6 pb-4">
+        <Reveal className="border-t border-white/10 pt-10">
+          <h2 className="text-lg font-bold text-[#fafafa] mb-3">
+            How the tattoo preview works
+          </h2>
+          <p className="text-sm text-[#a1a1aa] leading-relaxed mb-5">
+            Three steps from a design file to seeing it on your own skin — no
+            account, no payment, nothing installed.
+          </p>
+          <ol className="flex flex-col gap-4 list-none">
+            {HOW_IT_WORKS.map(({ step, title, body }) => (
+              <li key={step} className="flex gap-4">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#f19a3e]/15 text-sm font-bold text-[#f19a3e]">
+                  {step}
+                </span>
+                <div>
+                  <h3 className="text-sm font-bold text-[#fafafa] mb-1">{title}</h3>
+                  <p className="text-sm text-[#a1a1aa] leading-relaxed">{body}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+          <p className="text-sm text-[#a1a1aa] leading-relaxed mt-5">
+            Not sure where on your body to put it? See the placement-specific
+            guides for the{' '}
+            <a href="/preview/forearm" className="text-[#f19a3e] hover:underline">forearm</a>,{' '}
+            <a href="/preview/shoulder" className="text-[#f19a3e] hover:underline">shoulder</a>,{' '}
+            <a href="/preview/back" className="text-[#f19a3e] hover:underline">back</a>, and{' '}
+            <a href="/preview/thigh" className="text-[#f19a3e] hover:underline">thigh</a> —
+            each with photo tips for an accurate preview.
+          </p>
+        </Reveal>
+      </section>
+
       {/* Helpful content — tips for uploading a tattoo design */}
-      <section className="w-full max-w-2xl mx-auto px-6 pb-16">
-        <div className="border-t border-white/10 pt-10">
+      <section className="w-full max-w-2xl mx-auto px-6 pb-4">
+        <Reveal className="border-t border-white/10 pt-10">
           <h2 className="text-lg font-bold text-[#fafafa] mb-3">
             Tips for a clean cutout
           </h2>
@@ -279,7 +368,28 @@ export default function TattooUploadPage() {
               Your design is sent securely for background removal and isn&apos;t stored — see our Privacy Policy for details.
             </li>
           </ul>
-        </div>
+        </Reveal>
+      </section>
+
+      {/* SSR content — tool FAQ */}
+      <section className="w-full max-w-2xl mx-auto px-6 pb-16">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(TOOL_FAQ_JSONLD) }}
+        />
+        <Reveal className="border-t border-white/10 pt-10">
+          <h2 className="text-lg font-bold text-[#fafafa] mb-5">
+            Tool FAQ
+          </h2>
+          <div className="flex flex-col gap-4">
+            {TOOL_FAQ.map(({ q, a }) => (
+              <div key={q} className="rounded-xl border border-white/10 bg-[#232329] p-5">
+                <h3 className="text-sm font-bold text-[#fafafa] mb-1.5">{q}</h3>
+                <p className="text-sm text-[#a1a1aa] leading-relaxed">{a}</p>
+              </div>
+            ))}
+          </div>
+        </Reveal>
       </section>
 
       {isProcessing && (

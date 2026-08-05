@@ -158,3 +158,18 @@ h1, h2, h3, h4 {
     @apply bg-background text-foreground;
   }
 }
+
+/* Scroll reveal (see components/Reveal.tsx). Only opacity/transform — GPU
+   composited, no layout work. Classes are added client-side only, so SSR
+   HTML never hides content. */
+.reveal-hidden {
+  opacity: 0;
+  transform: translateY(28px);
+}
+.reveal-shown {
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity 0.6s ease,
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}

@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { LogoMark } from '@/components/Logo';
 import {
@@ -17,11 +18,17 @@ import {
 } from 'lucide-react';
 import { Faq } from '@/components/Faq';
 import { HeroMockup } from '@/components/HeroMockup';
+import { Reveal } from '@/components/Reveal';
 import {
   STYLE_INDEX,
   STYLE_VISUAL,
   getBuiltStyleSlugs,
 } from '@/lib/tattoo-styles';
+import { PREVIEW_SPOTS, PREVIEW_SPOT_SLUGS, PREVIEW_GUIDES } from '@/lib/preview-spots';
+
+export const metadata: Metadata = {
+  alternates: { canonical: '/' },
+};
 
 export default function LandingPage() {
   const styles = getBuiltStyleSlugs().map((slug) => ({
@@ -42,16 +49,22 @@ export default function LandingPage() {
         </Link>
         <nav className="flex items-center gap-5 sm:gap-7 text-xs">
           <Link
-            href="/about"
+            href="/preview"
             className="text-[#a1a1aa] hover:text-[#fafafa] transition-colors"
           >
-            About
+            Preview
           </Link>
           <Link
             href="/tattoo-styles"
             className="text-[#a1a1aa] hover:text-[#fafafa] transition-colors"
           >
             Styles
+          </Link>
+          <Link
+            href="/guides"
+            className="text-[#a1a1aa] hover:text-[#fafafa] transition-colors"
+          >
+            Guides
           </Link>
           <Link
             href="/upload"
@@ -154,14 +167,102 @@ export default function LandingPage() {
           </div>
         </section>
 
+        {/* Preview by body part — the tool is the site; lead with it */}
+        <section className="px-6 py-28">
+          <div className="max-w-5xl mx-auto">
+            <Reveal>
+              <div className="flex flex-col items-center gap-4 text-center mb-14">
+                <h2 className="text-4xl sm:text-5xl text-[#fafafa]">
+                  Preview by body part
+                </h2>
+                <p className="text-base sm:text-lg text-[#a1a1aa] leading-relaxed max-w-lg">
+                  The same design reads differently on every placement. Pick the
+                  spot you&apos;re considering — photo tips, pain notes, and a real
+                  preview example for each.
+                </p>
+              </div>
+            </Reveal>
+
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              {PREVIEW_SPOT_SLUGS.map((slug, i) => {
+                const spot = PREVIEW_SPOTS[slug];
+                return (
+                  <Reveal key={slug} delay={i * 80} className="grid">
+                    <Link
+                      href={`/preview/${slug}`}
+                      className="group flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#232329] transition-colors hover:border-white/25"
+                    >
+                      <div className="aspect-[3/4] overflow-hidden">
+                        <img
+                          src={spot.image}
+                          alt={spot.imageAlt}
+                          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                        />
+                      </div>
+                      <div className="p-4">
+                        <h3 className="font-bold text-[#fafafa]">{spot.name}</h3>
+                        <p className="text-xs text-[#a1a1aa]">
+                          {spot.name} tattoo preview
+                        </p>
+                      </div>
+                    </Link>
+                  </Reveal>
+                );
+              })}
+            </div>
+
+            {/* Tool-usage guides — surfaced with the tool, not with the general guides */}
+            <Reveal className="mt-6 flex flex-col gap-4">
+              {PREVIEW_GUIDES.map((guide) => (
+                <Link
+                  key={guide.href}
+                  href={guide.href}
+                  className="group flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6 rounded-2xl border border-white/10 bg-[#232329] p-6 transition-colors hover:border-white/25"
+                >
+                  <div className="flex-1">
+                    <p className="mb-1 text-xs font-semibold uppercase tracking-[0.2em] text-[#f19a3e]">
+                      Guide
+                    </p>
+                    <h3 className="mb-1 text-lg font-bold text-[#fafafa]">
+                      {guide.title}
+                    </h3>
+                    <p className="text-sm text-[#a1a1aa] leading-relaxed">
+                      {guide.blurb}
+                    </p>
+                  </div>
+                  <span className="inline-flex shrink-0 items-center gap-1 text-sm font-bold text-[#f19a3e]">
+                    Read guide
+                    <ArrowRight
+                      size={16}
+                      className="transition-transform group-hover:translate-x-0.5"
+                    />
+                  </span>
+                </Link>
+              ))}
+            </Reveal>
+
+            <div className="mt-8 text-center">
+              <Link
+                href="/preview"
+                className="inline-flex items-center gap-1 text-sm font-bold text-[#f19a3e] hover:text-[#f8b86e] transition-colors"
+              >
+                All placements
+                <ArrowRight size={16} />
+              </Link>
+            </div>
+          </div>
+        </section>
+
         {/* Why preview first */}
         <section className="px-6 py-28">
           <div className="max-w-5xl mx-auto">
-            <h2 className="text-4xl sm:text-5xl text-[#fafafa] text-center mb-14">
-              Why preview first?
-            </h2>
+            <Reveal>
+              <h2 className="text-4xl sm:text-5xl text-[#fafafa] text-center mb-14">
+                Why preview first?
+              </h2>
+            </Reveal>
 
-            <div className="flex flex-col gap-7 text-lg leading-relaxed text-[#a1a1aa]">
+            <Reveal className="flex flex-col gap-7 text-lg leading-relaxed text-[#a1a1aa]">
               <p className="text-xl sm:text-2xl font-bold text-[#fafafa]">
                 Imagination and reality rarely match.
               </p>
@@ -198,23 +299,25 @@ export default function LandingPage() {
                 a photo of your own body and see how it really looks — before
                 it&apos;s permanent.
               </p>
-            </div>
+            </Reveal>
           </div>
         </section>
 
         {/* How it works */}
         <section className="px-6 py-28">
           <div className="max-w-5xl mx-auto">
-            <div className="flex flex-col items-center gap-4 text-center mb-14">
-              <h2 className="text-4xl sm:text-5xl text-[#fafafa]">
-                How it works
-              </h2>
-              <p className="text-base sm:text-lg text-[#a1a1aa] leading-relaxed max-w-lg">
-                Not a flat sticker. inkPEEK reads the depth, light, and shadow of
-                your photo and wraps the design to your skin.
-              </p>
-            </div>
-            <div className="grid divide-x divide-y divide-white/10 border border-white/10 bg-[#232329] sm:grid-cols-2">
+            <Reveal>
+              <div className="flex flex-col items-center gap-4 text-center mb-14">
+                <h2 className="text-4xl sm:text-5xl text-[#fafafa]">
+                  How it works
+                </h2>
+                <p className="text-base sm:text-lg text-[#a1a1aa] leading-relaxed max-w-lg">
+                  Not a flat sticker. inkPEEK reads the depth, light, and shadow of
+                  your photo and wraps the design to your skin.
+                </p>
+              </div>
+            </Reveal>
+            <Reveal className="grid divide-x divide-y divide-white/10 border border-white/10 bg-[#232329] sm:grid-cols-2">
               {[
                 {
                   icon: Eraser,
@@ -249,29 +352,33 @@ export default function LandingPage() {
                   <p className="text-sm text-[#a1a1aa] leading-relaxed">{desc}</p>
                 </div>
               ))}
-            </div>
-            <p className="text-sm sm:text-base text-[#a1a1aa] leading-relaxed text-center max-w-2xl mx-auto mt-10">
-              Under the hood, inkPEEK combines depth estimation, background
-              removal, and luminance-based blending — which is why your design
-              looks engraved into your skin rather than stuck on top. Your photos
-              are processed securely and aren&apos;t stored by inkPEEK.
-            </p>
+            </Reveal>
+            <Reveal>
+              <p className="text-sm sm:text-base text-[#a1a1aa] leading-relaxed text-center max-w-2xl mx-auto mt-10">
+                Under the hood, inkPEEK combines depth estimation, background
+                removal, and luminance-based blending — which is why your design
+                looks engraved into your skin rather than stuck on top. Your photos
+                are processed securely and aren&apos;t stored by inkPEEK.
+              </p>
+            </Reveal>
           </div>
         </section>
 
         {/* Example previews */}
         <section className="px-6 py-28">
           <div className="max-w-5xl mx-auto">
-            <div className="flex flex-col items-center gap-4 text-center mb-14">
-              <h2 className="text-4xl sm:text-5xl text-[#fafafa]">
-                See it on real skin
-              </h2>
-              <p className="text-base sm:text-lg text-[#a1a1aa] leading-relaxed max-w-lg">
-                Real previews made with inkPEEK — different body parts, different
-                styles.
-              </p>
-            </div>
-            <div className="flex justify-center gap-3 sm:gap-5 overflow-x-auto lg:overflow-visible pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <Reveal>
+              <div className="flex flex-col items-center gap-4 text-center mb-14">
+                <h2 className="text-4xl sm:text-5xl text-[#fafafa]">
+                  See it on real skin
+                </h2>
+                <p className="text-base sm:text-lg text-[#a1a1aa] leading-relaxed max-w-lg">
+                  Real previews made with inkPEEK — different body parts, different
+                  styles.
+                </p>
+              </div>
+            </Reveal>
+            <Reveal className="flex justify-center gap-3 sm:gap-5 overflow-x-auto lg:overflow-visible pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {[
                 {
                   src: '/examples/ex-shoulder.jpg',
@@ -312,29 +419,31 @@ export default function LandingPage() {
                   </span>
                 </div>
               ))}
-            </div>
+            </Reveal>
           </div>
         </section>
 
         {/* Tattoo styles */}
         <section id="styles" className="px-6 py-28">
           <div className="max-w-5xl mx-auto">
-            <div className="flex flex-col items-center gap-4 text-center mb-14">
-              <h2 className="text-4xl sm:text-5xl text-[#fafafa]">
-                Tattoo styles
-              </h2>
-              <p className="text-base sm:text-lg text-[#a1a1aa] leading-relaxed max-w-lg">
-                Not sure what look you want? Explore the main styles, then
-                preview your favorite on your own skin.
-              </p>
-            </div>
+            <Reveal>
+              <div className="flex flex-col items-center gap-4 text-center mb-14">
+                <h2 className="text-4xl sm:text-5xl text-[#fafafa]">
+                  Tattoo styles
+                </h2>
+                <p className="text-base sm:text-lg text-[#a1a1aa] leading-relaxed max-w-lg">
+                  Not sure what look you want? Explore the main styles, then
+                  preview your favorite on your own skin.
+                </p>
+              </div>
+            </Reveal>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {styles.map(({ slug, name, tagline, visual }) => {
+              {styles.map(({ slug, name, tagline, visual }, i) => {
                 const Icon = visual?.icon;
                 return (
+                  <Reveal key={slug} delay={(i % 3) * 80} className="grid">
                   <Link
-                    key={slug}
                     href={`/tattoo-styles/${slug}`}
                     className="group flex flex-col rounded-2xl border border-white/10 bg-[#232329] p-5 transition-colors hover:border-white/25"
                   >
@@ -356,6 +465,7 @@ export default function LandingPage() {
                       {tagline}
                     </p>
                   </Link>
+                  </Reveal>
                 );
               })}
             </div>
@@ -375,13 +485,15 @@ export default function LandingPage() {
         {/* Guides */}
         <section className="px-6 py-28">
           <div className="max-w-5xl mx-auto">
-            <div className="flex flex-col items-center gap-4 text-center mb-14">
-              <h2 className="text-4xl sm:text-5xl text-[#fafafa]">Tattoo guides</h2>
-              <p className="text-base sm:text-lg text-[#a1a1aa] leading-relaxed max-w-lg">
-                Honest, practical reads to help you prepare for a tattoo and care
-                for it for life.
-              </p>
-            </div>
+            <Reveal>
+              <div className="flex flex-col items-center gap-4 text-center mb-14">
+                <h2 className="text-4xl sm:text-5xl text-[#fafafa]">Tattoo guides</h2>
+                <p className="text-base sm:text-lg text-[#a1a1aa] leading-relaxed max-w-lg">
+                  Honest, practical reads to help you prepare for a tattoo and care
+                  for it for life.
+                </p>
+              </div>
+            </Reveal>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {[
@@ -409,18 +521,19 @@ export default function LandingPage() {
                   title: 'Cost',
                   blurb: 'What actually sets the price.',
                 },
-              ].map(({ href, icon: Icon, title, blurb }) => (
-                <Link
-                  key={href}
-                  href={href}
-                  className="group flex flex-col rounded-2xl border border-white/10 bg-[#232329] p-5 transition-colors hover:border-white/25"
-                >
-                  <span className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-[#f19a3e]/15 text-[#f19a3e]">
-                    <Icon size={20} />
-                  </span>
-                  <h3 className="mb-1 font-bold text-[#fafafa]">{title}</h3>
-                  <p className="text-sm text-[#a1a1aa] leading-relaxed">{blurb}</p>
-                </Link>
+              ].map(({ href, icon: Icon, title, blurb }, i) => (
+                <Reveal key={href} delay={i * 80} className="grid">
+                  <Link
+                    href={href}
+                    className="group flex flex-col rounded-2xl border border-white/10 bg-[#232329] p-5 transition-colors hover:border-white/25"
+                  >
+                    <span className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-[#f19a3e]/15 text-[#f19a3e]">
+                      <Icon size={20} />
+                    </span>
+                    <h3 className="mb-1 font-bold text-[#fafafa]">{title}</h3>
+                    <p className="text-sm text-[#a1a1aa] leading-relaxed">{blurb}</p>
+                  </Link>
+                </Reveal>
               ))}
             </div>
 
@@ -437,11 +550,13 @@ export default function LandingPage() {
         </section>
 
         {/* FAQ */}
-        <Faq />
+        <Reveal>
+          <Faq />
+        </Reveal>
 
         {/* Bottom CTA */}
         <section className="px-6 py-20 text-center">
-          <div className="max-w-md mx-auto flex flex-col items-center gap-6">
+          <Reveal className="max-w-md mx-auto flex flex-col items-center gap-6">
             <p className="text-2xl font-extrabold text-[#fafafa]">
               Ready to see it on your skin?
             </p>
@@ -451,7 +566,7 @@ export default function LandingPage() {
             >
               + Start
             </Link>
-          </div>
+          </Reveal>
         </section>
       </main>
     </div>
