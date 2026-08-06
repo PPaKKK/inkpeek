@@ -4,6 +4,7 @@ import { LogoMark } from '@/components/Logo';
 import { notFound } from 'next/navigation';
 import {
   ChevronLeft,
+  ChevronRight,
   ArrowRight,
   Gauge,
   BookOpen,
@@ -14,7 +15,9 @@ import {
   Check,
   AlertTriangle,
   Layers,
+  HelpCircle,
 } from 'lucide-react';
+import { JsonLd, faqJsonLd } from '@/components/JsonLd';
 import type { LucideIcon } from 'lucide-react';
 import {
   STYLE_INDEX,
@@ -95,6 +98,8 @@ export default async function TattooStylePage({
 
   return (
     <div className="hero-plus-dark min-h-screen flex flex-col">
+      {style.faq && <JsonLd data={faqJsonLd(style.faq)} />}
+
       {/* Header */}
       <header className="flex items-center justify-between px-6 py-4">
         <Link href="/" className="text-xl font-bold tracking-tight text-[#fafafa]">
@@ -128,6 +133,21 @@ export default async function TattooStylePage({
           <h1 className="text-3xl font-bold text-[#fafafa]">{style.name} tattoos</h1>
           <p className="mt-2 text-base text-[#a1a1aa]">{style.tagline}</p>
         </div>
+
+        {/* Real preview in this style (slot — renders once the shot exists) */}
+        {style.image && (
+          <figure className="mb-6">
+            <img
+              src={style.image.src}
+              alt={style.image.alt}
+              loading="lazy"
+              className="w-full rounded-2xl border border-white/10"
+            />
+            <figcaption className="mt-2 text-xs text-[#71717a] text-center">
+              {style.image.caption}
+            </figcaption>
+          </figure>
+        )}
 
         <RevealGroup className="flex flex-col gap-6">
           {/* At a glance — visual gauges */}
@@ -276,6 +296,26 @@ export default async function TattooStylePage({
             </div>
           </section>
 
+          {/* Style-specific FAQ */}
+          {style.faq && (
+            <section className={BOX}>
+              <SectionHead icon={HelpCircle} tint="#fff3e6" fg="#f19a3e">
+                {style.name} FAQ
+              </SectionHead>
+              <div className="flex flex-col gap-3">
+                {style.faq.map((item) => (
+                  <div
+                    key={item.q}
+                    className="rounded-xl border border-white/10 bg-[#232329] p-5"
+                  >
+                    <h3 className="mb-1.5 font-semibold text-[#fafafa]">{item.q}</h3>
+                    <p className="text-sm text-[#a1a1aa] leading-relaxed">{item.a}</p>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
           {/* Related styles */}
           {related.length > 0 && (
             <section>
@@ -309,13 +349,15 @@ export default async function TattooStylePage({
             </section>
           )}
 
-          {/* CTA */}
+          {/* CTA — style-specific preview advice when available */}
           <section className={`${BOX} text-center`}>
             <h2 className="mb-2 text-xl font-bold text-[#fafafa]">
               See {style.name} on your own body
             </h2>
-            <p className="mb-6 text-[#a1a1aa]">
-              Upload a design and a photo to preview how it looks before you commit.
+            <p className="mb-6 mx-auto max-w-xl text-[#a1a1aa]">
+              {style.previewTip
+                ? style.previewTip.text
+                : 'Upload a design and a photo to preview how it looks before you commit.'}
             </p>
             <Link
               href="/upload"
@@ -324,6 +366,20 @@ export default async function TattooStylePage({
               Start your preview
               <ArrowRight size={18} />
             </Link>
+            {style.previewTip && (
+              <div className="mt-5 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm">
+                {style.previewTip.links.map((l) => (
+                  <Link
+                    key={l.href}
+                    href={l.href}
+                    className="inline-flex items-center gap-1 text-[#f19a3e] hover:underline"
+                  >
+                    {l.label}
+                    <ChevronRight size={14} />
+                  </Link>
+                ))}
+              </div>
+            )}
             <p className="mt-4 text-sm text-[#a1a1aa]">Free · No sign-up · No photos saved</p>
           </section>
         </RevealGroup>

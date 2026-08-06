@@ -160,6 +160,7 @@ export default function TattooAftercarePage() {
             colors heal crisp and vivid; neglect it and you risk fading, blurring, or
             infection.
           </p>
+          <p className="mt-3 text-sm text-[#71717a]">Published June 22, 2026 · Updated August 5, 2026</p>
         </div>
 
         {/* Disclaimer */}

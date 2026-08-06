@@ -182,6 +182,7 @@ export default function TattooCostPage() {
             and the moment. So instead of throwing out numbers, this guide explains what
             actually pushes the price up or down, so you can judge any quote for yourself.
           </p>
+          <p className="mt-3 text-sm text-[#71717a]">Published June 22, 2026 · Updated August 5, 2026</p>
         </div>
 
         {/* Disclaimer */}

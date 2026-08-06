@@ -6,12 +6,12 @@ import { STYLE_INDEX, STYLE_VISUAL, getBuiltStyleSlugs } from '@/lib/tattoo-styl
 import { Reveal, RevealGroup } from '@/components/Reveal';
 
 export const metadata: Metadata = {
-  title: 'Tattoo Styles — A Visual Guide to 9 Popular Styles | inkPEEK',
+  title: 'Tattoo Styles — A Complete Guide to 9 Popular Styles | inkPEEK',
   description:
     'Explore the main tattoo styles — fine-line, blackwork, traditional, Japanese, geometric, and more. Compare their look, motifs, and best placements, then preview your favorite on your own body.',
   alternates: { canonical: '/tattoo-styles' },
   openGraph: {
-    title: 'Tattoo Styles — A Visual Guide to 9 Popular Styles | inkPEEK',
+    title: 'Tattoo Styles — A Complete Guide to 9 Popular Styles | inkPEEK',
     description:
       'Explore the main tattoo styles and compare their look, motifs, and best placements — then preview your favorite on your own body.',
     url: '/tattoo-styles',

@@ -208,6 +208,18 @@ export default function ShowYourArtistPage() {
                 The consultation package: what to bring
               </h2>
             </div>
+            <figure className="mb-5">
+              <img
+                src="/guides/consultation-package.webp"
+                alt="The three things to bring to a tattoo consultation — the original swallow design file, the inkPEEK preview of it on a forearm, and the same preview annotated with a 12 cm measurement"
+                loading="lazy"
+                className="w-full rounded-xl border border-white/10"
+              />
+              <figcaption className="mt-2 text-xs text-[#71717a] text-center">
+                The whole brief in three images: the design, the placement, the
+                size.
+              </figcaption>
+            </figure>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {BRING_ITEMS.map((item) => (
                 <div key={item.title} className="rounded-xl border border-white/10 bg-[#232329] p-5">

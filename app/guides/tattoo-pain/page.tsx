@@ -211,6 +211,7 @@ export default function TattooPainPage() {
             logic to why some areas hurt more, and the relative differences between body
             parts are fairly well understood.
           </p>
+          <p className="mt-3 text-sm text-[#71717a]">Published June 22, 2026 · Updated August 5, 2026</p>
         </div>
 
         {/* Disclaimer */}

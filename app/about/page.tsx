@@ -35,6 +35,7 @@ const SECTIONS = [
   { id: 'placement', nav: 'Placement', label: 'Placement guide' },
   { id: 'how', nav: 'How it works', label: 'How inkPEEK works' },
   { id: 'tips', nav: 'Photo tips', label: 'Photo tips' },
+  { id: 'story', nav: 'Story', label: "Who's behind inkPEEK" },
   { id: 'try', nav: 'Try it', label: 'Try it free' },
 ];
 
@@ -372,7 +373,45 @@ export default function AboutPage() {
             </p>
           </section>
 
-          {/* 6. Try it free */}
+          {/* 6. Who's behind inkPEEK */}
+          <section id="story" className={SECTION_BOX}>
+            <h2 className="text-2xl font-bold text-[#fafafa] mb-4">
+              Who&apos;s behind inkPEEK
+            </h2>
+            <p className="mb-4">
+              inkPEEK is built and run by one person. I wanted a tattoo myself —
+              and the idea of committing to something permanent based on pure
+              imagination scared me. When I went looking for a way to see a design
+              on my own body first, everything I found was locked behind a paid
+              subscription. That felt wrong for a decision this personal, so I
+              built my own tool — and made it free.
+            </p>
+            <p className="mb-4">
+              Getting it to look right took hundreds of test previews: teaching it
+              to read the depth of a photo, and to blend ink into the skin&apos;s
+              light instead of pasting it on top like a sticker. The guides on
+              this site come out of that same process — they&apos;re written from
+              what I learned building and using the tool, not collected from
+              somewhere else.
+            </p>
+            <p>
+              inkPEEK stays free, with no sign-up and no photos stored. Questions,
+              feedback, or bug reports are always welcome:{' '}
+              <a
+                href="mailto:inkpeek@gmail.com"
+                className="text-[#f19a3e] hover:underline"
+              >
+                inkpeek@gmail.com
+              </a>{' '}
+              or the{' '}
+              <Link href="/contact" className="text-[#f19a3e] hover:underline">
+                contact page
+              </Link>
+              .
+            </p>
+          </section>
+
+          {/* 7. Try it free */}
           <section id="try" className={`${SECTION_BOX} text-center`}>
             <h2 className="text-2xl font-bold text-[#fafafa] mb-3">Try it free</h2>
             <p className="mb-6 text-[#a1a1aa]">

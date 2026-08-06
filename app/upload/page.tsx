@@ -19,7 +19,7 @@ const HOW_IT_WORKS = [
   {
     step: '1',
     title: 'Upload your tattoo design',
-    body: 'Drop in one or more design images (PNG, JPG, WEBP). The background is removed automatically in your browser, leaving a clean cutout ready to place.',
+    body: 'Drop in one or more design images (PNG, JPG, WEBP). The background is removed automatically, leaving a clean cutout ready to place.',
   },
   {
     step: '2',
@@ -48,7 +48,7 @@ const TOOL_FAQ = [
   },
   {
     q: 'Are my images uploaded or stored anywhere?',
-    a: 'Design background removal runs entirely in your browser. Body photos are processed in memory for a single request and never written to storage — nothing is kept after your session ends.',
+    a: 'Your images are sent securely for processing, handled in memory for a single request, and never written to any database or permanent storage — nothing is kept after your session ends.',
   },
   {
     q: 'Does it work on a phone?',
@@ -119,8 +119,8 @@ export default function TattooUploadPage() {
     setError(null);
 
     try {
-      // Background removal runs entirely in the browser (RMBG-1.4 via WebGPU,
-      // WASM fallback). The shared model session processes one image at a time.
+      // Background removal runs server-side via /api/bg-removal (see
+      // lib/bgRemoval.ts) — one image at a time.
       const results: string[] = [];
       for (const { file } of selected) {
         results.push(await removeBackground(file));

@@ -169,6 +169,7 @@ export default function TattooRemovalCoverupPage() {
             is slower, pricier, and more painful than getting it right the first time.
             Here&apos;s an honest look at what&apos;s actually possible.
           </p>
+          <p className="mt-3 text-sm text-[#71717a]">Published June 22, 2026 · Updated August 5, 2026</p>
         </div>
 
         {/* Disclaimer */}
