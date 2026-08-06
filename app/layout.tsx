@@ -36,7 +36,10 @@ export const metadata: Metadata = {
     description: 'Preview tattoos on your body in seconds. No sign-up required.',
   },
   verification: {
-    google: 'G3OIjrHNuT5V7gfPVxDqjpyKBCh5_XJyi-M7r-LAJL4',
+    google: [
+      'PWloXIo4Y961SLcTMroEC9JpiAwEyop71-ooPlcDQ8E',
+      'G3OIjrHNuT5V7gfPVxDqjpyKBCh5_XJyi-M7r-LAJL4',
+    ],
   },
   other: {
     'google-adsense-account': 'ca-pub-6214034802157285',
