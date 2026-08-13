@@ -10,6 +10,7 @@ import { useEditorStore } from '@/store/editorStore';
 import { normalizeImageFile } from '@/lib/imageUpload';
 import { removeBackground, preloadBgRemoval } from '@/lib/bgRemoval';
 import { computeAutoBlendIf } from '@/lib/blendIf';
+import { saveBlob } from '@/lib/download';
 
 export default function EditorPage() {
   const router = useRouter();
@@ -21,6 +22,8 @@ export default function EditorPage() {
   const [isAutoApplying, setIsAutoApplying] = useState(false);
   const [autoApplyError, setAutoApplyError] = useState<string | null>(null);
   const [blendCollapsed, setBlendCollapsed] = useState(false);
+  const [isDownloading, setIsDownloading] = useState(false);
+  const [downloadError, setDownloadError] = useState<string | null>(null);
 
   const bodyImageUrl = useEditorStore((s) => s.bodyImageUrl);
   const skinMaskUrl = useEditorStore((s) => s.skinMaskUrl);
@@ -93,16 +96,24 @@ export default function EditorPage() {
     })();
   }, [addLayer]);
 
-  const handleDownload = useCallback(() => {
-    if (!canvasEl || !bodyImageUrl) return;
-    const composite = document.createElement('canvas');
-    composite.width = canvasWidth;
-    composite.height = canvasHeight;
-    const ctx = composite.getContext('2d');
-    if (!ctx) return;
+  const handleDownload = useCallback(async () => {
+    if (!canvasEl || !bodyImageUrl || isDownloading) return;
+    setDownloadError(null);
+    setIsDownloading(true);
+    try {
+      const composite = document.createElement('canvas');
+      composite.width = canvasWidth;
+      composite.height = canvasHeight;
+      const ctx = composite.getContext('2d');
+      if (!ctx) throw new Error('Could not create the export canvas.');
 
-    const img = new Image();
-    img.onload = () => {
+      const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+        const image = new Image();
+        image.onload = () => resolve(image);
+        image.onerror = () => reject(new Error('Could not read the body photo.'));
+        image.src = bodyImageUrl;
+      });
+
       const bodyAspect = img.naturalWidth / img.naturalHeight;
       const canvasAspect = canvasWidth / canvasHeight;
       let sx = 0, sy = 0, sw = img.naturalWidth, sh = img.naturalHeight;
@@ -119,13 +130,20 @@ export default function EditorPage() {
       ctx.globalCompositeOperation = 'multiply';
       ctx.drawImage(canvasEl, 0, 0, canvasWidth, canvasHeight);
 
-      const link = document.createElement('a');
-      link.download = 'inkpeek-tattoo.png';
-      link.href = composite.toDataURL('image/png');
-      link.click();
-    };
-    img.src = bodyImageUrl;
-  }, [canvasEl, bodyImageUrl, canvasWidth, canvasHeight]);
+      // A blob URL, not a data URL: mobile browsers (iOS Safari especially)
+      // show the download prompt for a multi-megabyte `data:` href and then
+      // silently drop the download. Blob URLs stream to disk instead.
+      const blob = await new Promise<Blob | null>((resolve) => {
+        composite.toBlob(resolve, 'image/png');
+      });
+      if (!blob) throw new Error('Could not encode the image.');
+      await saveBlob(blob, 'inkpeek-tattoo.png');
+    } catch (err) {
+      setDownloadError(err instanceof Error ? err.message : 'Download failed.');
+    } finally {
+      setIsDownloading(false);
+    }
+  }, [canvasEl, bodyImageUrl, canvasWidth, canvasHeight, isDownloading]);
 
   const handleAutoBlendIf = useCallback(async () => {
     setAutoApplyError(null);
@@ -324,15 +342,23 @@ export default function EditorPage() {
 
           {blendPanel}
 
-          <button
-            type="button"
-            disabled={!canvasEl || layers.length === 0}
-            onClick={handleDownload}
-            className="mt-auto flex items-center justify-center gap-2 w-full py-3 bg-[#f19a3e] rounded-xl font-bold text-[#053c5e] disabled:opacity-30 disabled:cursor-not-allowed hover:bg-[#e8882a] transition-colors text-sm"
-          >
-            <Download size={16} />
-            Download PNG
-          </button>
+          <div className="mt-auto flex flex-col gap-2">
+            {downloadError && (
+              <div className="p-3 bg-red-500/10 border border-red-500/30 rounded-lg text-red-400 text-xs">
+                {downloadError}
+              </div>
+            )}
+            <button
+              type="button"
+              disabled={!canvasEl || layers.length === 0 || isDownloading}
+              onClick={handleDownload}
+              className="flex items-center justify-center gap-2 w-full py-3 bg-[#f19a3e] rounded-xl font-bold text-[#053c5e] disabled:opacity-30 disabled:cursor-not-allowed hover:bg-[#e8882a] transition-colors text-sm"
+            >
+              {isDownloading
+                ? <><Loader2 size={16} className="animate-spin" />Saving...</>
+                : <><Download size={16} />Download PNG</>}
+            </button>
+          </div>
         </aside>
 
         {/* Mobile controls — mobile only */}
@@ -353,19 +379,20 @@ export default function EditorPage() {
             </div>
             <button
               type="button"
-              disabled={!canvasEl || layers.length === 0}
+              disabled={!canvasEl || layers.length === 0 || isDownloading}
               onClick={handleDownload}
               className="flex-1 flex items-center justify-center gap-2 py-2.5 bg-[#f19a3e] rounded-xl font-bold text-[#053c5e] disabled:opacity-30 disabled:cursor-not-allowed hover:bg-[#e8882a] transition-colors text-sm"
             >
-              <Download size={14} />
-              Download
+              {isDownloading
+                ? <><Loader2 size={14} className="animate-spin" />Saving...</>
+                : <><Download size={14} />Download</>}
             </button>
           </div>
 
           {/* Error */}
-          {addError && (
+          {(addError || downloadError) && (
             <div className="mx-3 mb-2 p-2.5 bg-red-500/10 border border-red-500/30 rounded-lg text-red-400 text-xs">
-              {addError}
+              {addError ?? downloadError}
             </div>
           )}
 
